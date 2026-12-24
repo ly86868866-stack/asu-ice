@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1213" viewBox="0 0 1480 1213">
+  <defs>
+    <!-- Cool shadows on the face, arm and hand stay completely clear. -->
+    <linearGradient id="moon" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="610" y2="380">
+      <stop stop-color="#ff9dbf" stop-opacity=".42"/>
+      <stop offset=".65" stop-color="#ffb6d2" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#ffc1d4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glint">
+      <stop stop-color="#ffa9ce" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffbedc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silk" x2=".64" y2=".86">
+      <stop stop-color="#fff5f7"/>
+      <stop offset=".43" stop-color="#ffcbdd"/>
+      <stop offset="1" stop-color="#ee809f"/>
+    </linearGradient>
+    <path id="petal" fill="url(#silk)" d="M-16 3Q-13-9 2-8Q15-7 19-3Q17 6 1 7Q-10 8-14 6L-9 2Z"/>
+  </defs>
+  <path d="M250 0H1348Q1400 175 1365 318Q1180 203 957 380H649L413 213L216 208Q215 98 250 0Z" fill="url(#moon)"/>
+  <ellipse cx="1114" cy="499" rx="146" ry="62" fill="url(#glint)"/>
+  <ellipse cx="426" cy="578" rx="85" ry="56" fill="url(#glint)" transform="rotate(42 426 578)"/>
+  <g opacity=".86">
+    <use href="#petal" transform="translate(185 510) rotate(-36) scale(1.28 1.15)"/>
+    <use href="#petal" transform="translate(247 535) rotate(14) scale(.95 .55)" opacity=".77"/>
+    <use href="#petal" transform="translate(618 228) rotate(27) scale(.85 .78)" opacity=".8"/>
+    <use href="#petal" transform="translate(1178 500) rotate(-27) scale(1.29 .9)"/>
+    <use href="#petal" transform="translate(1291 233) rotate(23) scale(1.78 1.68)" opacity=".75"/>
+    <use href="#petal" transform="translate(1213 690) rotate(-62) scale(.96 .91)" opacity=".8"/>
+    <use href="#petal" transform="translate(430 813) rotate(-17) scale(1.39 1.08)"/>
+  </g>
+</svg>

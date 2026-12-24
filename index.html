@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ASU</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a2a5b1">
+<meta name="description" content="一座可以拆开的冰屋，四扇通往 DNF、手记、作品和个人介绍的门。">
+<link rel="icon" href="ice-12/asu-icon.svg">
+<link rel="preload" as="image" href="img/whiteout.jpg">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="stylesheet" href="ice-12/site.css">
+<link rel="stylesheet" href="content.css?v=8">
+<link rel="stylesheet" href="ice-12/reader.css">
+<link rel="stylesheet" href="ice-12/rank.css?art=20">
+</head>
+<body>
+<main id="experience">
+  <div class="backdrop" aria-hidden="true"></div>
+  <canvas id="world" aria-label="雪山下的三维冰屋，向下滚动进入冰晶收藏室，向上滚动返回冰屋"></canvas>
+  <div class="veil"></div>
+  <canvas id="hud" aria-hidden="true"></canvas>
+  <header id="bar">
+    <button class="brand" aria-label="ASU 首页">
+
+      <svg viewBox="0 0 156 40" width="142" role="img" aria-label="ASU" fill="currentColor">
+        <path fill-rule="evenodd" d="M0 38 18.6 6.5Q21.1 2 26.6 2H36L56 38H41.2L38.1 32.1H17.2L13.8 38ZM22 23.6H33.6L28 12.6Z"/>
+        <path d="M104 2 98.1 11.6H72.4Q69.7 11.6 69.7 13.6Q69.7 15.6 72.4 15.6H89.8C98.2 15.6 102.7 18.7 102.7 25.6C102.7 34.6 96.9 38 88.8 38H53.7L59.4 28.4H86.4Q89.6 28.4 89.6 26.2Q89.6 24 86.4 24H68.9Q56.6 24 56.6 13.8Q56.6 2 71.2 2Z"/>
+        <path d="M105 2H118.2V21.8Q118.2 28 125.4 28H134.9Q142.1 28 142.1 21.8V2H155.3V22Q155.3 38 137.3 38H123Q105 38 105 22Z"/>
+      </svg>
+    </button>
+    <nav aria-label="ASU 栏目"><button data-go="0">DNF</button><button data-go="1">手记</button><button data-go="2">作品</button><button data-go="3">关于</button></nav>
+    <div class="options">
+      <button id="manage" aria-label="内容管理" title="内容管理"><svg viewBox="0 0 24 24"><path d="M14 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M10 12 19 3a1.8 1.8 0 0 1 2.5 2.5l-9 9L9 15zM17 5l2.5 2.5"/></svg></button>
+    </div>
+  </header>
+  <div class="marks" id="marks" inert>
+    <button data-go="0"><b>地下城与勇士</b><small></small></button>
+    <button data-go="1"><b>手记</b><small></small></button>
+    <button data-go="2"><b>作品</b><small></small></button>
+    <button data-go="3"><b>关于</b><small></small></button>
+  </div>
+  <footer id="foot">
+    <button type="button" id="sound" aria-label="环境音" aria-pressed="false" title="开启环境音">
+      <svg viewBox="0 0 26 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 9h4.5L13 3v18l-6.5-6H2Z"/>
+        <path class="muted" d="m17.5 9.5 5 5m0-5-5 5"/>
+        <path class="audible" d="M17.2 8a6 6 0 0 1 0 8M20.5 4.8a10.6 10.6 0 0 1 0 14.4"/>
+      </svg>
+      <span>声音</span><span id="soundState">关</span>
+    </button>
+    <button id="skip"><span class="mouse"><i></i></span><span id="hint">滚动探索</span></button>
+    <div id="scale" aria-hidden="true"><span id="bearing">78° 13′ N</span><div class="meter"><i></i></div><span id="east">15° 38′ E</span></div>
+  </footer>
+  <div id="toast" role="status"></div>
+  <div id="boot"><img src="ice-12/asu.svg" width="114" alt="ASU 载入中"></div>
+  <audio id="wind" preload="none" src="ice-12/gale.mp3" loop></audio>
+</main>
+<script src="ice-12/trace.js?art=19"></script>
+<script src="ice-12/posters.js?art=19"></script>
+<script src="ice-12/rank.js?art=19"></script>
+<script src="ice-12/content.js?art=19"></script>
+<script src="ice-12/ui.js"></script>
+<script type="module" src="ice-12/journey.js?art=20"></script>
+</body></html>
