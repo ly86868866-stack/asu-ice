@@ -19,7 +19,18 @@
     line.append(el('span','ar-id',r.name),el('span','ar-level','Lv.'+r.level))
     return line
   }
-  const total=r=>r.fame-r.values.find(Number.isFinite)
+  const recorded=r=>Number.isFinite(r.fame)
+  const fameText=r=>recorded(r)?num(r.fame):'未记录'
+  const total=r=>recorded(r)?r.fame-r.values.find(Number.isFinite):null
+  const descending=(a,b)=>a===b?0:a===null?1:b===null?-1:b-a
+  const byFame=(a,b)=>descending(a.fame,b.fame)
+  // Match the workbook's shared ranks, leaving missing observations unranked.
+  function rank(rows,r,metric){
+    const score=metric(r)
+    if(score===null)return '—'
+    return pad(1+rows.filter(other=>(metric(other)??-Infinity)>score).length)
+  }
+  const fame=r=>r.fame
   const dateText=d=>d.replaceAll('-','.')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const motion=()=>reduced.matches?'instant':'smooth'
@@ -50,20 +61,23 @@
     const {rows,dates}=d
     return rows?.length>0&&dates?.length>0&&d.date===dates.at(-1)&&
       dates.every((s,i)=>Number.isFinite(Date.parse(s))&&(!i||dates[i-1]<s))&&
-      rows.every(r=>/^R\d+$/.test(r.id)&&Number.isFinite(r.fame)&&r.values?.length===dates.length&&
-        r.values.every(n=>n===null||Number.isFinite(n))&&r.fame===r.values.at(-1))
+      rows.some(recorded)&&new Set(rows.map(r=>r.id)).size===rows.length&&
+      rows.every(r=>/^R\d+$/.test(r.id)&&r.values?.length===dates.length&&
+        r.values.every(n=>n===null||(Number.isSafeInteger(n)&&n>=0))&&r.fame===r.values.at(-1))
   }
   async function read(){
     if(request)return request
     request=(async()=>{
       try{
-        const response=await fetch('records/dnf.json?series=1',{cache:'no-store',credentials:'same-origin'})
+        const minute=Math.floor(Date.now()/60000)
+        const response=await fetch('records/dnf.json?series=1&minute='+minute,{cache:'no-store',credentials:'same-origin'})
         if(!response.ok)throw Error()
         const data=await response.json()
         if(!valid(data))throw Error()
         const key=JSON.stringify(data)
         if(key===version&&!notice)return
-        data.rows.sort((a,b)=>b.fame-a.fame)
+        for(const row of data.rows)row.delta=differences(data.dates,row.values).at(-1)
+        data.rows.sort(byFame)
         current=data;version=key;notice=''
       }catch{notice=current?'刷新失败，显示上次读取的记录':'暂时无法读取名望记录'}
       finally{request=null}
@@ -133,7 +147,7 @@
     toggle.setAttribute('aria-pressed','false')
     header.insertBefore(toggle,back)
     const handle=el('h2','',r.job)
-    text.append(handle,identity(r),el('strong','',num(r.fame)),div('ar-info','累计提升  '+gain(total(r))))
+    text.append(handle,identity(r),el('strong','',fameText(r)),div('ar-info','累计提升  '+gain(total(r))))
     intro.append(frame,text)
     const data=div('ar-detail'),table=el('table'),head=el('thead'),names=el('tr'),body=el('tbody')
     for(const field of ['日期','名望','较昨日','当日排名'])names.append(el('th','',field))
@@ -184,7 +198,7 @@
       const moves=differences(current.dates,selected.values).filter(Number.isFinite)
       info.textContent=n?'单日最高  '+gain(moves.length?Math.max(...moves):null):'累计  '+gain(total(selected))
       const first=selected.values.findIndex(Number.isFinite)
-      info.title=n?'历史最高单日提升':'相对 '+dateText(current.dates[first])+' 首次记录'
+      info.title=n?'历史最高单日提升':!recorded(selected)?'当日未记录':'相对 '+dateText(current.dates[first])+' 首次记录'
       chart.draw(selected,current.dates,n)
     }
     function select(id,scroll=true){
@@ -199,12 +213,12 @@
       lens.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="4.9"/><path d="m10.5 10.5 5.5 5.5M4.5 7h5M7 4.5v5"/></svg>'
       portrait.append(lens)
       const name=div('ar-who')
-      name.append(el('b','',r.job),el('span','ar-rank','#'+pad(index+1)))
+      name.append(el('b','',r.job),el('span','ar-rank',recorded(r)?'#'+rank(current.rows,r,fame):''))
       label.append(name,identity(r))
       const change=div('ar-daily')
       change.append(el('span','','较昨日 '),el('b',r.delta>0?'up':r.delta<0?'down':'',gain(r.delta)))
-      metric.append(el('strong','',num(r.fame)),change)
-      metric.setAttribute('aria-label','当前名望 '+num(r.fame)+' 较昨日 '+gain(r.delta))
+      metric.append(el('strong','',fameText(r)),change)
+      metric.setAttribute('aria-label','当前名望 '+fameText(r)+' 较昨日 '+gain(r.delta))
       profile.replaceChildren(portrait,label,metric)
       count.textContent=pad(index+1)+' / '+current.rows.length
       for(const [i,b] of units.entries()){
@@ -226,9 +240,10 @@
       status.textContent=notice||'正在读取名望记录…'
       if(!current){status.append(btn('重新加载',read));return}
       const {rows,date}=current
-      stamp.textContent=dateText(date)
-      const avg=Math.round(rows.reduce((s,r)=>s+r.fame,0)/rows.length)
-      const facts=[['最高名望',num(rows[0].fame)],['平均名望',num(avg)],['较昨日提升',rows.filter(r=>r.delta>0).length+' 人']]
+      const today=rows.filter(recorded),missing=rows.length-today.length
+      stamp.textContent=dateText(date)+(missing?' · '+missing+' 人未记录':'')
+      const avg=Math.round(today.reduce((s,r)=>s+r.fame,0)/today.length)
+      const facts=[['最高名望',num(today[0].fame)],['平均名望',num(avg)],['较昨日提升',today.filter(r=>r.delta>0).length+' 人']]
       stats.replaceChildren(...facts.map(([title,value])=>{
         const cell=div('ar-stat')
         cell.append(el('span','',title),el('strong','',value))
@@ -236,8 +251,8 @@
       }))
       units=rows.map((r,i)=>{
         const b=btn('',()=>select(r.id),'ar-unit')
-        b.setAttribute('aria-label','查看'+r.name+'，'+r.job)
-        b.title=r.name+' · '+r.job+' · '+num(r.fame)
+        b.setAttribute('aria-label','查看'+r.name+'，'+r.job+(recorded(r)?'':'，当日未记录'))
+        b.title=r.name+' · '+r.job+' · '+fameText(r)
         const image=el('span','ar-art')
         image.append(closeup(r))
         b.append(image,el('span','ar-jobname',short(r)),el('small','ar-unit-id',r.name))
@@ -298,12 +313,12 @@
       const {rows,date,previousDate}=current
       stamp.textContent='DNF  /  '+dateText(date)
       const metric=sort===2?total:r=>r.delta
-      const list=sort?rows.slice().sort((a,b)=>(metric(b)??-Infinity)-(metric(a)??-Infinity)||b.fame-a.fame):rows
+      const list=sort?rows.slice().sort((a,b)=>descending(metric(a),metric(b))||byFame(a,b)):rows
       fields.lastChild.textContent=sort===2?'累计提升':'较昨日'
       const match=input.value.trim().toLowerCase()
       let count=0
       body.replaceChildren()
-      list.forEach((r,i)=>{
+      list.forEach(r=>{
         const alias=r.job.endsWith('流浪武士')?' 剑帝 剑豪':''
         if(!(r.name+' '+r.job+alias).toLowerCase().includes(match))return
         count++
@@ -317,7 +332,7 @@
         item.append(closeup(r),text);name.append(item)
         history.innerHTML=spark(r.values)
         const value=metric(r)
-        row.append(el('td','',pad(i+1)),name,history,el('td','',num(r.fame)),el('td',value>0?'up':value<0?'down':'',gain(value)))
+        row.append(el('td','',rank(rows,r,sort?metric:fame)),name,history,el('td','',fameText(r)),el('td',value>0?'up':value<0?'down':'',gain(value)))
         row.onclick=pick
         body.append(row)
       })
