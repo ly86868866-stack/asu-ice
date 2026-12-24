@@ -41,16 +41,24 @@
     image.src='records/portraits/'+r.id+'.png'
     return image
   }
-  // Use the same artwork in the roster, profile and rank list. The
-  // original in-game screenshot is still available inside the dossier.
-  function closeup(r){
+  // Rank cells use one image with an intrinsic layout size. Keep the
+  // decorative frame only in the profile and the horizontal roster.
+  function closeup(r,ranking=false){
     const a=window.AsuPosters.art(r)
     if(!a)return headshot(r)
-    const frame=el('span','ar-face'),image=el('img')
+    const image=el('img')
     image.dataset.role=a.id
     image.alt=r.name+' · '+r.job
     image.draggable=false
     image.decoding='async'
+    if(ranking){
+      image.width=44
+      image.height=48
+      image.onerror=()=>image.replaceWith(headshot(r))
+      image.src=a.face
+      return image
+    }
+    const frame=el('span','ar-face')
     image.onerror=()=>frame.replaceWith(headshot(r))
     image.src=a.face
     frame.append(image)
@@ -329,7 +337,7 @@
         item.setAttribute('aria-label','查看'+r.name+'的名望走势')
         const text=el('span')
         text.append(el('b','',r.job),el('small','',r.name))
-        item.append(closeup(r),text);name.append(item)
+        item.append(closeup(r,true),text);name.append(item)
         history.innerHTML=spark(r.values)
         const value=metric(r)
         row.append(el('td','',rank(rows,r,sort?metric:fame)),name,history,el('td','',fameText(r)),el('td',value>0?'up':value<0?'down':'',gain(value)))

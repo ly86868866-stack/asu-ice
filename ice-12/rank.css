@@ -330,17 +330,13 @@
 .fc-modal .asu-board{--small:ui-monospace,Menlo,monospace}
 .fc-modal .fc-rankings .asu-board{width:min(820px,100%);border-color:#ffffffd9;padding:clamp(20px,3vw,40px);background:linear-gradient(149deg,var(--mist),var(--paper) 63%);animation:ar-appear .42s cubic-bezier(.15,.64,.24,1)}
 @keyframes ar-appear{from{transform:translateY(14px);opacity:.1;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
-.fc-modal .asu-scroll .ar-picker{margin:0;height:auto;gap:13px;display:flex;align-items:center;justify-content:flex-start;text-align:left;line-height:1.35}
-/* Give the thumbnail and its image the same definite size inside the
-   table's flex button. WebKit can resolve a percentage against the
-   intrinsic image size before laying out the table. */
-.ar-picker{--face-size:44px}
-.ar-picker>:is(img,.ar-face),.ar-picker>.ar-face>img{
-  display:block;flex:none;width:var(--face-size);height:calc(var(--face-size) * 142 / 130);
-  object-fit:cover;object-position:center
+.fc-modal .asu-scroll .ar-picker{appearance:none;margin:0;padding:0;height:auto;gap:13px;display:flex;align-items:center;justify-content:flex-start;text-align:left;line-height:1.35;max-width:100%}
+.ar-picker>img{
+  display:block;flex:none;width:44px;height:48px;object-fit:contain;
+  object-position:center;border-radius:2px 7px;background:var(--mist);pointer-events:none
 }
-.ar-picker>.ar-face>img{position:absolute;inset:0}
-.ar-picker>:is(img,.ar-face){clip-path:polygon(0 0,85% 0,100% 15%,100% 100%,15% 100%,0 85%)}
+.ar-picker>img[data-role=R10]{transform:rotate(180deg)}
+.ar-picker>span{min-width:0}
 .fc-modal .asu-scroll .ar-mini svg{width:90px;height:28px;margin-left:auto;color:var(--glacier)}
 .asu-scroll tr.ar-here{background:var(--mist)}
 .asu-scroll tr.ar-here .ar-picker b{color:var(--glacier)}
@@ -358,19 +354,22 @@
   .asu-scroll b{font-size:15px}
   .asu-scroll small{font-size:12px}
   .fc-modal .asu-scroll .ar-picker{gap:8px}
-  .ar-picker{--face-size:36px}
+  .ar-picker>img{width:40px;height:44px}
+  .asu-scroll td{padding-block:8px}
   .asu-tools{gap:7px}
 }
 @media(max-width:420px){
   .asu-scroll :is(td,th){padding-inline:2px;font-size:13px}
   .asu-scroll b{font-size:14px}
-  .ar-picker{--face-size:31px}
-  .fc-modal .asu-scroll .ar-picker{gap:5px}
+  .ar-picker>img{width:37px;height:40px}
+  .fc-modal .asu-scroll .ar-picker{gap:7px}
   .fc-modal .asu-tools input{width:53%;padding-inline:6px}
 }
 @media(max-width:359px){
   .fc-modal .fc-rankings .asu-board{padding-inline:3vw}
-  .asu-scroll .ar-picker>:is(img,.ar-face){display:none}
+  .ar-picker>img{width:31px;height:34px}
+  .fc-modal .asu-scroll .ar-picker{gap:5px}
+  .asu-scroll b{font-size:13px}
   .fc-modal .asu-tools button{min-width:38px}
   .asu-tools{gap:4px}
 }
