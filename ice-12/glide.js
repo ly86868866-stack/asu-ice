@@ -45,6 +45,9 @@ export function glide(ui,still){
     sync()
     return true
   }
+  // Start the first frame at the DNF crystals, with native scroll in sync.
+  if(location.hash==='#dnf')ui.seek(stops[1])
+
   function resize(){
     const next=range()
     if(next===length)return

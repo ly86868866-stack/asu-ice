@@ -269,3 +269,27 @@ html:not(.effects) :is(button,a,img){transition:none}
  .kitControls label{font-size:12px}
  .kitControls select{padding-inline:3px}
 }
+
+/* Keep the gallery link in the sticky bar on every handbook tab. */
+.home-links,.back-home{display:flex;align-items:center}
+.home-links{gap:16px}
+.back-home{
+  justify-content:center;min-height:38px;padding:0 12px;white-space:nowrap;
+  border:1px solid #eed39f70;border-radius:7px;background:#f4be670e;
+  color:var(--gold);font-size:14px;font-weight:550
+}
+.back-home svg{margin-right:6px}
+.back-home:is(:hover,:focus-visible){background:#f4be6724;color:#ffe5ae;border-color:currentColor}
+.back-home:active{background:#f4be6738}
+@media(max-width:900px){
+  .home-links{gap:10px}
+  .back-home{padding:0 9px}
+  .back-home svg{margin-right:4px}
+}
+@media(min-width:741px) and (max-width:860px),(max-width:370px){
+  .back-home span{display:none}
+}
+@media(max-width:480px){
+  .home-links .brand{display:none}
+  .top .title{border:0;padding-left:0;margin-left:12px}
+}
