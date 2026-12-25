@@ -1,0 +1,274 @@
+/* The same compass, controls and motion language on all three guide pages. */
+.atlas{--ice:#80f5ff;--sun:#ffdda1;--amethyst:#baa5ff;--aura:#55dfff;--inked:#0d1728}
+.atlas.weekly{--aura:#4ef9d3}
+.atlas.raidbook{--aura:#ffd485}
+.atlas .atlasbar{height:66px;position:relative;display:flex;align-items:center;gap:19px;color:#fff;z-index:2;
+  border-bottom:1px solid #c3ecff24}
+.atlas .klogo{display:flex;color:#fff;flex:none}
+.klogo svg{width:129px}
+.atlasname,.atlaslinks,#motion{display:flex;align-items:center;gap:9px}
+.atlasname{color:#eaf5ff;font-size:15px;font-weight:650;letter-spacing:.05em}
+.crest{width:22px;color:var(--sun)}
+.atlaslinks{margin-left:auto;gap:24px}
+.atlas .atlaslinks a{white-space:nowrap;color:#e0efff;font-weight:550;font-size:14px;text-decoration:none;text-shadow:0 1px 4px #040617}
+.atlas .atlaslinks a:hover{color:var(--sun)}
+#motion{font-size:13px;padding:0 13px;height:35px;gap:6px;border-radius:24px;background:#0d162dd9;color:#c2d4e8;border:1px solid #8c9ab186}
+#motion[aria-pressed=true]{color:#ffe6ae;border-color:#fcdc975e;box-shadow:inset 0 0 14px #ffd47018}
+#motion svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.55}
+#motion i{background:currentColor;width:5px;height:5px;border-radius:50%}
+#motion[aria-pressed=true] i{background:#fff3bb;box-shadow:0 0 7px 1px #ffc03e}
+#motion>*{pointer-events:none}
+.legal{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:12px;padding-top:14px}
+.legal a{color:#becde0}
+.atlas .top{isolation:isolate;position:relative;margin-bottom:16px}
+.skyfx{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;mix-blend-mode:screen}
+.top:before{position:absolute;inset:0;content:"";background:radial-gradient(ellipse 60% 100% at 55% 0%,#3065a852,transparent);z-index:-1}
+.top:after,.hero .atlasbar:after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:linear-gradient(90deg,transparent,#8cedf9b8 26%,#fff 45%,#b29aff9e 66%,transparent);opacity:.5}
+.top .atlasbar{height:73px}
+.top .atlasname{font-size:20px}
+.runs{background:radial-gradient(ellipse 82% 30rem at 84% 15rem,#192c4c99,transparent),linear-gradient(#121e32,#090f1e 65rem)}
+.runs .hero{background:radial-gradient(ellipse 34% 120% at 74% 62%,#284fa2,#14295f88 56%,transparent 100%),
+  radial-gradient(ellipse 38% 90% at 93% 68%,#40275b87,transparent),linear-gradient(118deg,#070d1e,#101f43 64%,#12122c)}
+.runs .hero:before{opacity:.68}
+.hero .head{padding:32px 0 42px}
+.hero .kicker{letter-spacing:.14em;color:#d5e6ff;font-size:13px}
+.hero .head h1{letter-spacing:.03em;margin:10px 0 24px;line-height:1.26}
+.hero .head h1 span{background:linear-gradient(165deg,#fff4ce,#ffcc82 52%,#fff3c8 74%,#ffc685);background-clip:text;color:transparent;text-shadow:none}
+.hero .cosmos{mix-blend-mode:screen;width:min(58%,765px);right:max(-5%,(100vw - 1370px)/2);top:0}
+.hero .cosmos img{mix-blend-mode:screen;top:58%;transform:translateY(-35%);filter:contrast(1.14) saturate(1.18);mask-image:radial-gradient(ellipse 50% 55% at 51% 45%,#000 46%,#000b 76%,transparent 100%)}
+.dial{position:absolute;left:50%;top:74%;width:83%;transform:translate(-50%,-50%);mask-image:radial-gradient(ellipse 24% 36% at 55% 41%,transparent 30%,black 99%);color:#84e6ff;opacity:.78}
+.spin1,.spin2,.spin3{transform-origin:50% 50%;transform-box:fill-box}
+.spin1{opacity:.65}
+.spin2{color:#ffde9f}
+.spin3{color:#91c9ff;opacity:.87}
+.sunbeam{width:24%;height:1px;position:absolute;left:48.4%;top:52%;transform:translate(-50%,-50%) rotate(-7deg);background:linear-gradient(90deg,transparent,#fff6c4,transparent);filter:drop-shadow(0 0 3px #fdb358)}
+.sunbeam:before{position:absolute;inset:-18px 28%;content:"";background:radial-gradient(ellipse,#fff8cfed,transparent 65%)}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+.head .heroctl{max-width:446px;padding:5px 5px 5px 13px;box-shadow:inset 0 0 14px #4c94cd21,0 6px 20px #0003;background:#071128da;border:1px solid #8ecdea66}
+.heroctl:focus-within{border-color:#ffe1a9;box-shadow:0 0 20px #7fbeff33}
+.head .heroctl .pilot{min-width:0;width:39%;flex:none;padding:0 8px 0 0}
+#pilot{width:100%;text-overflow:ellipsis;font-size:14px;border:none;color:#d4ebff;background:transparent;line-height:2.4}
+#pilot option{background:#11233f}
+#fame{padding:0}
+.heroctl .golevel,.atlas .modes a.on{background:linear-gradient(110deg,#f4c887,#fff3c9 48%,#f4c07d);box-shadow:inset 0 0 0 1px #fff4d2a8,0 0 16px #e7a44722;color:#362739}
+.runs nav{box-shadow:0 12px 30px #030a1d40}
+.runs #nav>*{position:relative}
+.runs #nav button[aria-selected=true]{text-shadow:0 0 18px #ffda826e;border-color:#f7cf8d}
+.runs #nav button[aria-selected=true]:after{position:absolute;content:"";bottom:-5px;left:calc(50% - 3px);width:6px;height:6px;background:#fff2c7;rotate:45deg;box-shadow:0 0 9px #ffc464}
+.runs .raidnav svg,.on .crest{filter:drop-shadow(0 0 5px currentColor)}
+.atlas .task,.atlas .box.mat,.atlas .raid{position:relative;isolation:isolate}
+.atlas .task{box-shadow:0 8px 30px #050a1329;background:linear-gradient(147deg,#18283b,#111b2d 85%);border-color:#35425a}
+.atlas .task.done{border-color:#348982}
+.atlas .task.done .poster{opacity:.74}
+.atlas .task.done .tasktitle h3{color:#91fbea}
+.atlas .task .inner{background:radial-gradient(ellipse 120% 52% at 0 0,#4168a51f,transparent)}
+.atlas .task .poster:after{content:"";height:1px;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(90deg,transparent,#79b3ddac,transparent)}
+.atlas .raid.on,.atlas .raid:hover{border-color:var(--aura);box-shadow:inset 0 0 0 1px var(--aura),0 0 18px color-mix(in srgb,var(--aura) 16%,transparent)}
+.atlas .raid.on b{color:var(--aura)}
+.atlas .steps a.on{color:var(--aura);background:linear-gradient(100deg,#304863,#17283e);box-shadow:inset 2px 0 var(--aura)}
+.atlas .heading{background:radial-gradient(ellipse 50% 100% at 0 0,#2a487340,transparent)}
+.atlas .scene{box-shadow:0 1px #314561,0 -1px #314561}
+.atlas .entry.active{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);color:#fff}
+.atlas .entry.active strong{color:var(--c)}
+.current,.sonar{pointer-events:none;display:none}
+.annotationLink.lit .sonar{display:block;stroke-dasharray:8 6}
+.atlas .callout.lit rect{stroke-width:4;fill:#183953}
+.atlas .input,.atlas .find input{border:1px solid #48607e;background:#101c2fd9}
+.atlas dialog[open]{border-color:#6b88ae}
+.atlas a:focus-visible,.atlas button:focus-visible,.atlas select:focus-visible{outline:2px solid #ffdc9e;outline-offset:3px}
+.atlasfx .spin1{animation:revolve 128s linear infinite}
+.atlasfx .spin2{animation:revolve 96s linear reverse infinite}
+.atlasfx .spin3{animation:revolve 154s linear infinite}
+.atlasfx .sunbeam{animation:beacon 4.7s ease-in-out infinite}
+.atlasfx .task,.atlasfx .mat,.atlasfx .raid,.atlasfx .readraid{transition:box-shadow .25s,transform .25s,border-color .25s}
+.atlasfx .raid img{transition:scale .5s}
+.atlasfx .golevel,.atlasfx .raid.on,.atlasfx .readraid{position:relative;overflow:hidden}
+.atlasfx .golevel:before,.atlasfx .raid.on:before,.atlasfx .readraid:before{content:"";position:absolute;top:-20%;left:-45%;width:35%;height:140%;pointer-events:none;transform:skew(-23deg);background:linear-gradient(90deg,transparent,#fff9d575,transparent);animation:etch 7s ease-in-out infinite}
+.atlasfx .raid.on:before{background:linear-gradient(90deg,transparent,#a3e6ff45,transparent)}
+.atlasfx .task:before,.atlasfx .mat:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  padding:1.5px;background:radial-gradient(170px circle at var(--px,-190px) var(--py,-190px),#fffde5 5%,#67ddff 43%,transparent);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+.atlasfx .trail:not(.mute) .current{display:block;animation:stream 1.2s linear infinite}
+.atlasfx .annotationLink.lit .sonar{animation:scan 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.atlasfx .entry.active>span{box-shadow:0 0 12px var(--c)}
+.atlasfx .callout.lit rect{filter:drop-shadow(0 0 5px #fff7)}
+.atlasfx .worldimg button[aria-pressed=true],.atlasfx .annotation{animation:locate 2.2s ease-in-out infinite}
+.atlasfx:not(.filtering) #result>.list:first-child .task:nth-child(-n+6),.atlasfx .main>.box,.atlasfx:not(.filtering) #result>.region,.atlasfx:not(.filtering) .mat:nth-child(-n+6),.atlasfx dialog[open]{animation:arrive .38s cubic-bezier(.19,.74,.2,1) backwards}
+.atlasfx .task:nth-child(2),.atlasfx .mat:nth-child(2){animation-delay:55ms!important}
+.atlasfx .task:nth-child(3),.atlasfx .mat:nth-child(3){animation-delay:100ms!important}
+.atlasfx .task:nth-child(4){animation-delay:145ms!important}
+.atlasfx .task:nth-child(5){animation-delay:190ms!important}
+.atlasfx .task:nth-child(6){animation-delay:235ms!important}
+.atlasfx .head h1{animation:arrive .52s ease-out backwards}
+.atlasfx #nav [aria-selected=true] svg{animation:seal .35s ease-out}
+.atlasfx .check input:checked{animation:seal .35s ease-out}
+.atlasfx.paused *,.atlasfx.paused *:before,.atlasfx.paused *:after,.atlasfx.sleephead header *,.atlasfx:has(dialog[open]) :is(header,nav,main,.work) *{animation-play-state:paused!important}
+.atlas:not(.atlasfx) *{transition:none!important}
+.atlas:not(.atlasfx) .poster:hover .focuspic{transform:none}
+@keyframes revolve{to{transform:rotate(360deg)}}
+@keyframes stream{to{stroke-dashoffset:-72}}
+@keyframes scan{0%{scale:.84;opacity:.95}85%,100%{scale:1.8;opacity:0}}
+@keyframes arrive{from{translate:0 10px;opacity:.28}to{translate:0 0;opacity:1}}
+@keyframes beacon{0%,100%{scale:.65;opacity:.32}50%{scale:1.35;opacity:.9}}
+@keyframes etch{0%,62%{left:-45%}82%,100%{left:125%}}
+@keyframes locate{50%{box-shadow:0 0 0 2px #fff7bb,0 0 16px 2px #ffe681}}
+@keyframes seal{0%{scale:.72}70%{scale:1.14}to{scale:1}}
+@media(hover:hover) and (pointer:fine){
+ .atlasfx :is(.task,.mat,.raid):hover{transform:translateY(-3px);box-shadow:0 10px 30px #03091b8a,0 0 19px #47bcff20;border-color:#769ec7}
+ .atlasfx .raid:hover img{scale:1.08}
+ .atlasfx .readraid:hover{transform:translateY(-1px);box-shadow:0 2px 17px #ffd69025}
+}
+@media(max-width:950px){
+ .hero .head h1{font-size:39px}
+ .hero .head{padding:23px 0 33px}
+ .hero .cosmos{width:620px;right:calc(21% - 302px)}
+ .hero .cosmos img{top:60%}
+ .head .heroctl{max-width:396px}
+ .atlas .atlasbar{gap:14px;height:58px}
+ .atlaslinks{gap:15px}
+ .klogo svg{width:107px}
+}
+@media(max-width:690px){
+ .atlas .atlasbar{gap:11px;height:53px}
+ .atlaslinks{gap:13px}
+ .atlas .atlaslinks a{font-size:13px}
+ .atlas .atlasname{font-size:13px}
+ .atlas .crest{display:none}
+ .atlas .top{margin-bottom:10px}
+ .atlas:not(.runs) .atlaslinks a:nth-child(2){display:none}
+ .klogo svg{width:96px}
+ .hero .kicker{font-size:11px;letter-spacing:.04em;gap:6px}
+ .kicker:before{width:12px}
+ .hero .head h1{font-size:clamp(30px,8vw,40px);line-height:1.22;margin:10px 0 20px}
+ .hero .head h1 span{display:block}
+ .hero .cosmos{width:clamp(354px,88vw,500px);right:26%;translate:50% 0;top:0}
+ .hero .cosmos img{top:55%}
+ .hero .cosmos .dial{top:59%;width:94%}
+ .sunbeam{top:54%}
+ .head .heroctl{max-width:100%;width:100%;padding-left:8px;gap:6px}
+ .head .heroctl .pilot{padding-right:4px;width:37%}
+ #pilot{font-size:13px}
+ .heroctl .golevel{font-size:13px;padding-inline:10px}
+ #fame::placeholder{font-size:13px}
+ #motion{font-size:12px;gap:4px;height:33px;padding-inline:9px}
+ #motion svg{width:16px}
+ .legal{gap:6px 14px}
+ .atlas .head{padding:18px 0 20px}
+ .atlas .summary{flex-wrap:wrap}
+}
+@media(max-width:460px){
+ .atlas .atlasname{font-size:12px;letter-spacing:0;white-space:nowrap}
+ .atlas.runs .atlasname{display:none}
+ .hero .cosmos img{top:53%}
+ .hero .cosmos{right:24%}
+ .klogo svg{width:89px}
+ .atlas:not(.runs) #motion{font-size:0;gap:2px;padding:0 6px}
+ .atlas .atlaslinks{gap:11px}
+}
+@media(max-width:355px){
+ .atlas:not(.runs) .atlasname{display:none}
+ .heroctl .golevel b{display:none}
+ .head .heroctl .pilot{width:36%}
+ .hero .head h1{font-size:28px}
+}
+@media print{.atlas .top,#motion,.skyfx,.dial,.legal,.sunbeam{display:none}.atlas *{animation:none!important}}
+
+/* Video chapters are selected from verified original uploads, on demand. */
+.sceneLabel{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:4px}
+.atlas .cinemaOpen{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;color:#ffdfab;font-weight:600;font-size:14px;white-space:nowrap;min-height:34px}
+.cinemaOpen:before,.launch i:before{content:"";border-left:9px solid currentColor;border-block:6px solid transparent;filter:drop-shadow(0 0 6px #ffcb79a6)}
+.atlas .cinemaOpen:hover{color:#fff1d3;text-shadow:0 0 12px #ffe2a0aa}
+.atlas .sceneLabel .cinemaOpen,.atlas .movieTask{border:1px solid #f3bc6c5e;padding:4px 13px;border-radius:7px;background:linear-gradient(105deg,#49302494,#17243c)}
+.atlas .movieTask{margin:0 0 12px;min-height:40px}
+html:has(#cinema[open]){overflow:hidden}
+#cinema{color:white;background:#101b2d;width:min(1060px,95vw);max-width:95vw;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:16px;border:1px solid #5682a4;padding:0;overscroll-behavior:contain;scrollbar-width:thin}
+#cinema::backdrop{background:#020919dd;backdrop-filter:blur(7px)}
+.cinebar{background:#0d182a;position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 22px;border-bottom:1px solid #2f425e}
+.cinebar h2{font-weight:650;line-height:1.6;font-size:18px;font-family:inherit;color:#fff0ce;margin:0;padding:0}
+.cinebar button{width:39px;height:39px;font-size:26px;color:#e9f2ff;background:#ffffff0d;border-radius:50%}
+.movieTabs{display:flex;gap:9px;align-items:center;margin:17px 22px}
+.movieTabs button{font-weight:600;font-size:15px;padding:7px 21px;border-radius:7px;color:#c4d5eb;background:#202e47}
+.movieTabs button[aria-pressed=true]{background:linear-gradient(110deg,#ffe6b6,#e8bc80);color:#26192c}
+.cinelayout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr);gap:18px;padding:0 22px}
+.screen,.catalog{min-width:0}
+#play{width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#030814}
+#play iframe,.launch{border:none;display:block;width:100%;height:100%}
+.launch{position:relative;isolation:isolate}
+.launch img{width:100%;height:100%;object-fit:cover;opacity:.65;position:absolute;inset:0;z-index:-1}
+.launch i{display:grid;place-items:center;position:absolute;inset:0;margin:auto;border-radius:50%;width:64px;height:64px;color:#ffe1ae;background:#081328cf;box-shadow:0 0 25px #ffc88178;border:2px solid currentColor}
+.launch i:before{border-left-width:18px;border-block-width:12px;margin-left:4px}
+.launch span{position:absolute;right:12px;bottom:12px;background:#020715c9;color:white;padding:2px 8px;border-radius:4px;font-size:13px}
+#credit h3{margin:14px 0 6px;color:white;font-size:17px}
+#credit>div,.movieFilter{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#credit span,#cinema .cinenote{font-size:13px;color:#aebfd6}
+#credit a{font-size:14px;font-weight:650;color:#8de9f9;text-decoration:underline;text-underline-offset:4px}
+#cinema .cinenote{padding:14px 22px;margin:14px 0 0;border-top:1px solid #33445a}
+.catalog{position:relative;display:flex;flex-direction:column}
+.movieFilter{padding-bottom:9px}
+.movieFilter label{font-size:14px;color:#ccdcef}
+#movieMode{background:#0c1424;color:#f6e4b8;border:1px solid #536881;min-width:132px;padding:5px 10px;border-radius:6px;font-size:14px}
+#episodes{position:absolute;top:48px;bottom:0;left:0;right:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#526785 transparent}
+#episodes button{width:100%;display:flex;gap:12px;padding:10px 12px;align-items:center;text-align:left;justify-content:space-between;border-bottom:1px solid #304058;color:#dbe6f7;border-radius:5px}
+#episodes button[aria-pressed=true]{background:#223751;color:#ffe4b2;box-shadow:inset 3px 0 #f9cd83}
+#episodes button:hover{background-color:#25354d}
+#episodes b{display:block;font-size:14px;font-weight:550}
+#episodes small,#episodes time{color:#9fbbd8;font-size:12px}
+#episodes time{font-variant-numeric:tabular-nums}
+@media(max-width:800px){
+ .cinelayout{grid-template-columns:100%;padding:0 13px;gap:14px}
+ .movieTabs{gap:6px;margin:12px 13px}
+ .movieTabs button{font-size:13px;padding:7px 0;flex:1;white-space:nowrap}
+ .movieTabs button:last-child{flex:1.5}
+ .cinebar{padding:4px 8px 4px 13px}
+ .cinebar h2{font-size:16px}
+ #cinema .cinenote{padding:12px 13px;font-size:12px}
+ #credit h3{font-size:15px;line-height:1.5}
+ #credit span{font-size:12px}
+ #credit>div{gap:5px}
+ #episodes{position:static;max-height:none;overflow:visible}
+ .launch i{width:51px;height:51px}
+ .atlas .sceneLabel .cinemaOpen{font-size:12px;padding:4px 8px;gap:6px}
+ .sceneLabel .kicker{min-width:0;letter-spacing:0}
+}
+@media(max-width:690px){
+ .atlas.runs .atlasname{display:none}
+ .atlas .atlaslinks .cinemaOpen{font-size:13px;gap:5px}
+}
+@media(max-width:375px){
+ .atlas.runs #motion{font-size:0;gap:3px;padding-inline:8px}
+ .atlas.runs .atlaslinks{gap:10px}
+ .atlas.runs .atlasbar{gap:6px}
+}
+@media print{.cinemaOpen,#cinema{display:none!important}}
+
+.atlas .sceneLabel .kicker{display:block;line-height:1.6}
+.atlas .sceneLabel .kicker b{display:inline-block}
+.atlasfx .raid.on:before{opacity:.66}
+@media(max-width:650px){
+ .atlas .sceneLabel .kicker b{display:block}
+ .atlas .sceneLabel .kicker{font-size:12px}
+ .atlas .sceneLabel .cinemaOpen{padding:6px 10px}
+ .runs .hero .cosmos{mask-image:linear-gradient(90deg,transparent 2%,#000 34% 100%)}
+ .hero .cosmos img{top:53%}
+ .sunbeam{top:50%}
+}
+
+.hero .skyfx{mask-image:radial-gradient(ellipse 10% 30% at 75% 51%,#0002,black)}
+.hero .atlasbar{background:linear-gradient(90deg,transparent 40%,#080f24ad);margin-inline:-12px;padding-inline:12px}
+.hero .head{pointer-events:none}
+.hero .heroctl,.hero h1,.hero .kicker{pointer-events:auto}
+.hero .cosmos img{filter:contrast(1.22) saturate(1.16)}
+.atlas .top .atlasbar{background:linear-gradient(90deg,#0a122022,transparent 58%,#0a12205e)}
+@media(max-width:690px){
+ .hero .atlasbar{margin-inline:0;padding-inline:0}
+ .hero .skyfx{mask-image:radial-gradient(ellipse 15% 23% at 80% 47%,#0001,black)}
+}
+@media(max-width:375px){
+ .atlas .tools .row{display:grid;grid-template-columns:repeat(2,1fr);flex:1}
+ .atlas .tools .ctrl{justify-content:center;text-align:center}
+ .atlas .heading h1{font-size:20px}
+ .atlas .hero .kicker{font-size:10px}
+}
+@media(max-width:800px){
+ .atlas .hero .head h1{max-width:65%}
+}
