@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>ASU</title>
+<title>KIRITOO</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#a2a5b1">
 <meta name="description" content="一座可以拆开的冰屋，四扇通往 DNF、手记、作品和个人介绍的门。">
-<link rel="icon" href="ice-12/asu-icon.svg">
+<link rel="icon" href="ice-12/asu-icon.svg?v=kiritoo1">
 <link rel="preload" as="image" href="img/whiteout.jpg">
 <link rel="modulepreload" href="lib/three.module.min.js">
 <link rel="stylesheet" href="ice-12/site.css">
@@ -21,15 +21,16 @@
   <div class="veil"></div>
   <canvas id="hud" aria-hidden="true"></canvas>
   <header id="bar">
-    <button class="brand" aria-label="ASU 首页">
+    <button class="brand" aria-label="KIRITOO 首页">
 
-      <svg viewBox="0 0 156 40" width="142" role="img" aria-label="ASU" fill="currentColor">
-        <path fill-rule="evenodd" d="M0 38 18.6 6.5Q21.1 2 26.6 2H36L56 38H41.2L38.1 32.1H17.2L13.8 38ZM22 23.6H33.6L28 12.6Z"/>
-        <path d="M104 2 98.1 11.6H72.4Q69.7 11.6 69.7 13.6Q69.7 15.6 72.4 15.6H89.8C98.2 15.6 102.7 18.7 102.7 25.6C102.7 34.6 96.9 38 88.8 38H53.7L59.4 28.4H86.4Q89.6 28.4 89.6 26.2Q89.6 24 86.4 24H68.9Q56.6 24 56.6 13.8Q56.6 2 71.2 2Z"/>
-        <path d="M105 2H118.2V21.8Q118.2 28 125.4 28H134.9Q142.1 28 142.1 21.8V2H155.3V22Q155.3 38 137.3 38H123Q105 38 105 22Z"/>
+      <svg width="142" fill="currentColor" viewBox="0 0 227 40" role="img" aria-label="KIRITOO">
+        <path d="M0 1H10V16L24 1H36.5L19.8 18.8 37 39H24L12.8 25.5 10 28.4V39H0ZM40 1H50V39H40ZM96 1H106V39H96ZM110 1H145V10H132.5V39H122.5V10H110Z"/>
+        <path fill-rule="evenodd" d="M55 1H76Q91 1 91 14Q91 22.5 83.3 25.6L92.5 39H80.5L72.8 27H65V39H55ZM65 9.5V18.5H75Q81 18.5 81 14T75 9.5Z"/>
+        <path transform="translate(147)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
+        <path transform="translate(189)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
       </svg>
     </button>
-    <nav aria-label="ASU 栏目"><button data-go="0">DNF</button><button data-go="1">手记</button><button data-go="2">作品</button><button data-go="3">关于</button></nav>
+    <nav aria-label="KIRITOO 栏目"><button data-go="0">DNF</button><button data-go="1">手记</button><button data-go="2">作品</button><button data-go="3">关于</button></nav>
     <div class="options">
       <button id="manage" aria-label="内容管理" title="内容管理"><svg viewBox="0 0 24 24"><path d="M14 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M10 12 19 3a1.8 1.8 0 0 1 2.5 2.5l-9 9L9 15zM17 5l2.5 2.5"/></svg></button>
     </div>
@@ -53,13 +54,13 @@
     <div id="scale" aria-hidden="true"><span id="bearing">78° 13′ N</span><div class="meter"><i></i></div><span id="east">15° 38′ E</span></div>
   </footer>
   <div id="toast" role="status"></div>
-  <div id="boot"><img src="ice-12/asu.svg" width="114" alt="ASU 载入中"></div>
+  <div id="boot"><img src="ice-12/asu.svg?v=kiritoo1" width="114" alt="KIRITOO 载入中"></div>
   <audio id="wind" preload="none" src="ice-12/gale.mp3" loop></audio>
 </main>
 <script src="ice-12/trace.js?art=19"></script>
 <script src="ice-12/posters.js?art=19"></script>
 <script src="ice-12/rank.js?art=23"></script>
-<script src="ice-12/content.js?art=19"></script>
+<script src="ice-12/content.js?art=kiritoo1"></script>
 <script src="ice-12/ui.js"></script>
 <script type="module" src="ice-12/journey.js?art=20"></script>
 </body></html>

@@ -11,7 +11,7 @@
     [1,'一条向北的河','我一直以为冰原上最响的是风。直到今天关掉头盔里的通信器，才听见很远的冰层也在轻轻作响。\n\n下午我们顺河走，走到地图上最后一条等高线。太阳没有升起，河却先亮了。',['ice']],
     [2,'浮岛实验','一次关于失重的想象。让岛屿停在半空，让水仍然记得往下流。画面的角落里留了一个小小的人，给这片森林当作尺子。',['green','ice']],
     [2,'赤沙与冰原','同一个旅人，两种截然不同的光。荒漠里，一座方碑遮住夕阳。冰原上，一圈星环照亮了回程的路。',['dune','ice']],
-    [3,'ASU','我用一间小小的冰屋，收藏那些还没去过的远方。\n\n这里有想象中的风景、写给旅途的短笺，还有一些光影实验。每一块冰砖，通向一段不同的故事。',['dune','ice']]
+    [3,'KIRITOO','我用一间小小的冰屋，收藏那些还没去过的远方。\n\n这里有想象中的风景、写给旅途的短笺，还有一些光影实验。每一块冰砖，通向一段不同的故事。',['dune','ice']]
   ].map(([category,title,body,photos],i) => ({
     id:'sample-'+i, category, title, body, media:photos.map(photo), link:'', updated:7-i
   })).filter(row=>row.id!=='sample-1');
@@ -56,7 +56,7 @@
     const b=button('',fn,'close','close');b.setAttribute('aria-label',label);return b;
   };
   const dialog=el('dialog','modal');
-  dialog.setAttribute('aria-label','ASU 收藏室');
+  dialog.setAttribute('aria-label','KIRITOO 收藏室');
   const surface=el('div','surface'),overlay=el('div','overlay');
   dialog.append(surface,overlay);overlay.hidden=true;
   (document.body||document.documentElement).append(dialog);
@@ -100,7 +100,7 @@
             // A user may have edited the copy while keeping the bundled art.
             const oldArt=m=>!m.file&&['img/blade-dancer.jpg','img/blade-dancer-white.jpg'].includes(m.url);
             if(r.media?.some(oldArt))return {...r,media:r.media.map(m=>oldArt(m)?{...m,url:poster.url}:m)};
-            if(r.id==='sample-6'&&r.updated===1&&r.title==='冰境收藏室')return {...r,title:'ASU'};
+            if(r.id==='sample-6'&&r.updated===1&&r.category===3&&['冰境收藏室','ASU'].includes(r.title))return {...r,title:'KIRITOO'};
             return r;
           });
         // Old copies of the unedited profile used the dune on the crystal
