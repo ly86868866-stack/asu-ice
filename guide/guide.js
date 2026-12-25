@@ -1,5 +1,6 @@
 (() => {
   'use strict'
+  const Kits=window.Kits
   const { classes, sets, art, support, oathRows, priest } = window.DNF_BOOK
   const $ = selector => document.querySelector(selector)
   const page = $('#page'), query = $('#query'), groups = $('#groups')
@@ -13,14 +14,14 @@
   const groupNames = [...new Set(classes.map(r => r.group))]
   const tidy = text => text.toLowerCase().replace(/[\s（）()·]/g,'')
   const roleURL = (id,tier=0) => '#role/' + id + (tier ? '/' + tier : '')
-  const tierNames = r => r.id<=32 ? ['首选装备','小号装备','零打造'] : r.id<=44 ? ['首选','次选','平民档'] : ['首选','次选']
+  const tierNames = r => r.source?['推荐方案','其他方案']:r.id<=32 ? ['首选装备','小号装备','零打造'] : r.id<=44 ? ['首选','次选','平民档'] : ['首选','次选']
   const setIndex = suit => sets.findIndex(row=>row[0]===suit)
   const oathInfo = oath => sets.find(row=>row[1]===oath)
   const icon = (name,r) => `<img width="26" height="26" alt="" src="${art.icons[name==='灾厄'&&r ? name+'@'+r.page : name]}">`
   const item = (name,r) => `<span class="item">${icon(name,r)}<span>${name}</span></span>`
   const branches = oath => `<div class="branches">${join(oathInfo(oath).slice(2),word=>
     word.startsWith('*') ? `<strong>${word.slice(1)}</strong>` : `<span>${word}</span>`)}</div>`
-  const roleLink = (r,tier=0) => `<a class="job" href="${roleURL(r.id,tier)}">${r.name}</a>`
+  const roleLink = (r,tier=0,j=0) => `<a class="job" href="${roleURL(r.id,tier)+(j?(tier?'':'/0')+'/pick/'+j:'')}">${r.name}</a>`
   let role = classes[0], tier=0, whichSet=0, view, showResults=false
 
   // A single directory is shared by the desktop sidebar and phone dialog.
@@ -32,7 +33,7 @@
   function listed(){
     const words = query.value.trim().toLowerCase().split(/\s+/).map(tidy)
     return classes.filter(r=>{
-      const text=tidy([r.name,r.full,r.group,r.alias,...r.weapons].join('|'))
+      const text=tidy([r.name,r.full,r.group,r.alias,...r.weapons,...r.weapons.map(w=>Kits.weapon(r,w)[0])].join('|'))
       return words.every(word=>text.includes(word))
     })
   }
@@ -86,7 +87,7 @@
     const prev=classes[(r.id+classes.length-2)%classes.length], next=classes[r.id%classes.length]
     const tip=r.tip.replace('辅助奶妈请看第 49 页','辅助玩法请看<a href="#role/45">奶妈配装</a>').replace('奶爸页','<a href="#role/46">奶爸配装</a>')
     return `<div class="hero">
-      <img class="portrait" style="--focus:${r.inset}%" src="${art.roles[r.id]}" fetchpriority="high" alt="${r.name}职业立绘">
+      <img class="portrait ${r.cover||''}" style="--focus:${r.inset||0}%" src="${art.roles[r.id]}" fetchpriority="high" alt="${r.name}职业立绘">
       <div class="bio"><div class="eyebrow">${r.group}</div>
         <h1>${r.name}</h1><div class="subname">${r.full}</div>
         <p>${tip}</p>
@@ -98,58 +99,65 @@
       </div>
     </div>`
   }
-  function equipment(r){
-    const heading=label('武器备选',`<small>${r.id>44?'可按现有装备灵活替换':'按原表顺序独立选择'}</small>`)
-    return `<section class="weapons">${heading}<div class="weaponRow">${join(r.weapons,w=>item(w,r))}</div></section>`
-  }
   function pair(r,t,j){
     const [suit,oath]=r.tiers[t][j], cross=oathInfo(oath)[0]!==suit
-    return `<button class="pair${cross?' cross':''}" data-pair="${t}/${j}" aria-label="${suit}配${oath}${cross?'，跨套':''}，查看分支">
+    return `<button class="pair${cross?' cross':''}" data-pair="${t}/${j}" aria-label="${suit}配${oath}${cross?'，跨套':''}，查看整套装备和分支">
       <span class="pieces">${item(suit)}${plus}${item(oath)}</span>
       ${cross?'<em>跨套</em>':''}${arrow}</button>`
   }
   function detailed(r){
     const names=tierNames(r)
-    return `${label('套装与誓约','<small>点选搭配查看誓约分支</small>')}
+    return `${label('套装与誓约','<small>点搭配查看全套 11 件</small>')}
       <div class="tabs" role="group" aria-label="选择配装档位">${join(names,(name,i)=>
       `<button data-tier="${i}" aria-pressed="${i===tier}">${name}</button>`)}</div>
       <div class="columns">${join(r.tiers,(rows,i)=>`<section class="column ${i===tier?'selected':''}"><h3>${names[i]}</h3>
         ${join(rows,(_,j)=>pair(r,i,j))}</section>`)}</div>`
   }
   function compact(r){
-    return `${label('三档搭配','<small>红字沿用手册标记</small>')}
+    return `${label('三档搭配','<small>点搭配查看全套 11 件</small>')}
     <div class="compact">${join(r.tiers,([[suit,oath]],i)=>`<div class="line">
       <b>${tierNames(r)[i]}</b><div>${pair(r,i,0)}${branches(oath)}</div></div>`)}</div>`
   }
   function healer(r){
-    return `${label('辅助套装','<small>优先齐套，誓约自选</small>')}
-      <div class="support">${join(r.tiers,([[suit]],i)=>`<a href="#set/${setIndex(suit)+1}"><b>${tierNames(r)[i]}</b>${item(suit)}${arrow}</a>`)}</div>
-      ${label('奶系表的套装顺序')}<div class="nine">${join(support,(idx,i)=>`<a href="#set/${idx+1}"><i>${i+1}</i>${item(sets[idx][0])}</a>`)}</div>`
+    return `${label('辅助套装','<small>点套装查看 11 件，誓约自选</small>')}
+      <div class="support">${join(r.tiers,([[suit]],i)=>`<button data-pair="${i}/0"><b>${tierNames(r)[i]}</b>${item(suit)}${arrow}</button>`)}</div>
+      ${label('奶系表的套装顺序')}<div class="nine">${join(support,(idx,i)=>`<button data-support="${idx}"><i>${i+1}</i>${item(sets[idx][0])}</button>`)}</div>`
   }
   function renderRole(r){
     const related={31:45,36:46,46:36,42:43,43:42}
     const other=classes[related[r.id]-1]
-    return hero(r)+`<div class="sheet">${equipment(r)}
-       ${r.id<=32?detailed(r):r.id<=44?compact(r):healer(r)}
+    return hero(r)+`<div class="sheet">${Kits.arms(r)}
+       ${r.source?Kits.scenarios(r):r.id<=32?detailed(r):r.id<=44?compact(r):healer(r)}
        <div class="note">${r.note}</div>
+       ${r.source?Kits.sources(r):''}
+       <div id="sample"></div>
        <div class="links">
          ${other?`<a href="${roleURL(other.id)}">查看${other.name}配装 ${arrow}</a>`:''}
          ${r.group==='男圣职者'||r.id===46?`<a href="#tips/priest">男圣职者武器排行 ${arrow}</a>`:''}
-         ${r.id>44?`<a href="#tips/oaths">奶系誓约表 ${arrow}</a>`:`<a href="#tips">打造建议 ${arrow}</a>`}
-         <small>手册第 ${r.page} 页</small>
+         ${r.source?`<a href="#tips/source">资料来源 ${arrow}</a>`:r.id>44?`<a href="#tips/oaths">奶系誓约表 ${arrow}</a>`:`<a href="#tips">打造建议 ${arrow}</a>`}
+         ${r.source?'':`<small>手册第 ${r.page} 页</small>`}
        </div>
     </div>`
   }
-  function openPair(t,j){
-    const [suit,oath]=role.tiers[t][j], normal=sets[setIndex(suit)][1]
-    detail.innerHTML=`<div class="popHead"><span>${role.name}　/　${tierNames(role)[t]}</span><button data-close aria-label="关闭详情">×</button></div>
+  function example(pick=0){
+    const root=$('#sample')
+    const [suit,oath]=role.tiers[tier][pick]
+    root.innerHTML=`<div class="sampleLabel"><b>整套示例</b><span>${tierNames(role)[tier]} · ${suit}${oath?' + '+oath:''}</span></div>`+Kits.mount(suit,oath,!oath)
+    Kits.show(root)
+  }
+  function openPair(t,j,extra){
+    const [suit,oath]=extra!=null?[sets[extra][0],null]:role.tiers[t][j], normal=sets[setIndex(suit)][1]
+    detail.innerHTML=`<div class="popHead"><span>${role.name}　/　${extra!=null?'辅助套装':tierNames(role)[t]}</span><button data-close aria-label="关闭详情">×</button></div>
       <div class="popBody">
-      <h2 id="pairTitle">${item(suit)} ${plus} ${item(oath)}</h2>
-      ${normal===oath?'':`<p class="alert"><b>跨套</b>　原表在此处选用${oath}，下方展示该誓约的分支。</p>`}
-      ${label('誓约分支','<small>红字沿用手册标记</small>')}${branches(oath)}
+      <h2 id="pairTitle">${item(suit)} ${oath?plus+item(oath):' · 誓约自选'}</h2>
+      ${!oath||normal===oath?'':`<p class="alert"><b>跨套</b>　这组搭配选用${oath}，下方展示该誓约的分支。</p>`}
+      ${oath?Kits.branchList(role,oath,t,j):''}
+      ${Kits.mount(suit,oath,!oath)}
       <div class="links"><a href="#set/${setIndex(suit)+1}">查看${suit}适用职业 ${arrow}</a></div>
       </div>`
+    Kits.show(detail)
     detail.showModal()
+    detail.scrollTop=0
   }
   function head(kicker,title,sub=''){
     return `<header class="heading"><div class="eyebrow">${kicker}</div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</header>`
@@ -158,15 +166,15 @@
     const [suit,oath]=sets[i]
     const matches=new Map(), exceptions=new Map()
     for (const r of classes) r.tiers.forEach((rows,t)=>{
-      for (const [set,pledge] of rows){
+      for (const [pick,[set,pledge]] of rows.entries()){
         if (set!==suit) continue
-        const group=(r.id>44?'辅助 · ':'')+tierNames(r)[t]
+        const group=(r.source?'攻略 · ':r.id>44?'辅助 · ':'')+tierNames(r)[t]
         if(!matches.has(group))matches.set(group,[])
-        matches.get(group).push(roleLink(r,t))
-        if(pledge && pledge!==oath)exceptions.set(pledge,1+(exceptions.get(pledge)||0))
+        matches.get(group).push(roleLink(r,t,pick))
+        if(pledge && pledge!==oath)exceptions.set(pledge,[...(exceptions.get(pledge)||[]),r.name])
       }
     })
-    const alert=join([...exceptions],([name,n])=>`<p class="alert"><b style="color:#ac341e">跨套</b>　${n===1?'女毒王的零打造栏':'32 张详表的零打造栏'}使用<a href="#set/${sets.indexOf(oathInfo(name))+1}">${name} ↗</a>。</p>`)
+    const alert=join([...exceptions],([name,names])=>`<p class="alert"><b style="color:#ac341e">跨套</b>　${names.length===1?names[0]+'的备选搭配':'32 张详表的零打造栏'}使用<a href="#set/${sets.indexOf(oathInfo(name))+1}">${name} ↗</a>。</p>`)
     return head('装备索引　/　12 套','套装与誓约','选择套装，查看对应誓约和适用职业。')+
       `<div class="sheet reference">
       <div class="sets">${join(sets,([name,o],j)=>`<a href="#set/${j+1}" ${i===j?'aria-current="page"':''}>${icon(name)}<span>${name}<small>${o}</small></span></a>`)}</div>
@@ -175,6 +183,7 @@
         ${label('誓约分支','<small>红字沿用手册标记</small>')}${branches(oath)}
         ${alert}
       </div>
+      ${Kits.mount(suit,oath)}
       ${label('适用职业','<small>点职业查看完整配装</small>')}
       <p class="explain">按职业页的推荐栏分组，同一职业可能出现在多栏。辅助可自由搭配誓约。</p>
       ${join([...matches],([name,links])=>`<section class="results"><h3>${name} <i>${links.length}</i></h3><div>${links.join('')}</div></section>`)}
@@ -205,31 +214,42 @@
       ${join(oathRows,row=>`<div class="oaths">${join(row,i=>`<a href="#set/${i+1}">${item(sets[i][1])}</a>`)}</div>`)}
       <p>奶爸和缪斯在各自的职业表里都可自由选装。奶系表另给了推荐武器和套装，两处写法已并列保留。</p></section>
       <section id="source">${label('资料来源与名称说明')}
-      <p>据《DNF 职业配装手册》手机版 54 页整理。原稿未注明适用版本，推荐顺序及标红分支沿用原表。配装与装备图标来自手册所引 RTF，职业立绘版权归原权利人所有。</p>
-      <p>49 种玩法对应 48 个转职。男光明骑士的输出和辅助分别列为<a href="#role/36">审判</a>和<a href="#role/46">奶爸</a>，采用不同觉醒阶段的立绘。原稿中的无极、俺枪、妖狐使分别按武极、暗枪士、妖护使整理，莫烦优和精灵过渡沿用原名。</p>
+      <p>本站为 52 个转职提供 53 种玩法。以下 4 个职业参考 COLG 冰河陨雪拳套的国服 115 级米歇尔版本攻略（3DM 转载）。职业页的分支高亮按对应攻略展示，套装索引的红字沿用原手册。</p>
+      <div class="links">${join(classes.filter(r=>r.source),r=>`<a href="${r.source}" target="_blank" rel="noopener noreferrer">${r.name} · ${r.date} ↗</a>`)}</div>
+      <p>整套图鉴收录 12 套装备。装备名称、图标和品级对应 DNF 计算器装备目录。页面默认列出史诗防具、首饰与特殊装备，选择其他版本可查太初首饰、黑牙、侵蚀和启圣。此处按套展示部件，配装建议以各自攻略的版本为准。</p>
+      <div class="links"><a href="https://dcalc.dnftools.com/" target="_blank" rel="noopener noreferrer">DNF 计算器 ↗</a><a href="https://github.com/dnfcalc/dcalc/tree/master/backend/dataFiles" target="_blank" rel="noopener noreferrer">装备数据 ↗</a><a href="https://dnf.17173.com/content/04242026/070134985.shtml" target="_blank" rel="noopener noreferrer">17173 誓约系统说明 ↗</a></div>
+      <p>原有职业按《DNF 职业配装手册》手机版 54 页整理。原稿未注明适用版本，推荐顺序及标红分支沿用原表。配装与装备图标来自手册所引 RTF，职业立绘版权归原权利人所有。</p>
+      <p>原手册的 49 种玩法对应 48 个转职。男光明骑士的输出和辅助分别列为<a href="#role/36">审判</a>和<a href="#role/46">奶爸</a>，采用不同觉醒阶段的立绘。原稿中的无极、俺枪、妖狐使分别按武极、暗枪士、妖护使整理，原稿「莫烦优」对应棍棒「莫烦忧」，「精灵过渡」对应精灵国度套装。武器栏同时保留原简称。</p>
       <div class="links"><a href="https://www.dfoneople.com/gameinfo/character/all" target="_blank" rel="noopener noreferrer">NEOPLE 官方职业立绘 ↗</a><a href="https://dnf.damaomao.com/classes/" target="_blank" rel="noopener noreferrer">中文职业名称对照 ↗</a></div></section></div>`
   }
   function display(){
     if(picker.open)picker.close()
     if(detail.open)detail.close()
-    const [key,id,stage]=location.hash.slice(1).split('/')
+    const [key,id,stage,which,pick]=location.hash.slice(1).split('/')
     showResults=key==='search'||key==='directory'
     view=['tips','set'].includes(key)?key:'role'
     let title
     if(showResults){
       try{query.value=decodeURIComponent(id||'').slice(0,60)}catch{query.value=''}
       title='选择职业'
-      page.innerHTML=head('职业目录　/　49 种玩法',title,id?'请按性别或玩法选择配装。':'手册收录下列职业。未收录的职业暂不提供配装。')+'<div class="sheet" id="matches"></div>'
+      page.innerHTML=head('职业目录　/　53 种玩法',title,id?'请按性别或玩法选择配装。':'手册收录下列职业。未收录的职业暂不提供配装。')+'<div class="sheet" id="matches"></div>'
     }else if(view==='role'){
       role=classes[Number(id)-1]||classes[0]
-      tier=role.id<=32 && ['1','2'].includes(stage)?Number(stage):0
+      tier=role.tiers[Number(stage)] && ['1','2'].includes(stage)?Number(stage):0
       if(narrow.matches || !listed().includes(role)) query.value=''
       title=role.name
       page.innerHTML=renderRole(role)
+      const selected=which==='pick' && /^[1-3]$/.test(pick) && role.tiers[tier][Number(pick)] ? Number(pick):0
+      example(selected)
+      if(tier||selected){
+        const choice=page.querySelector('[data-pair="'+tier+'/'+selected+'"]')
+        if(choice)choice.classList.add('fromSet')
+      }
     }else if(view==='set'){
       whichSet=sets[Number(id)-1]?Number(id)-1:0
       title=sets[whichSet][0]
       page.innerHTML=renderSet(whichSet)
+      Kits.show(page)
     }else{
       title='打造建议'
       page.innerHTML=renderTips()
@@ -252,12 +272,15 @@
     const data=target.dataset
     if('close' in data)target.closest('dialog').close()
     else if('reset' in data){query.value='';search();choose()}
+    else if('support' in data)openPair(0,0,Number(data.support))
     else if(data.pair)openPair(...data.pair.split('/').map(Number))
     else if('tier' in data){
       tier=Number(data.tier)
       document.querySelectorAll('[data-tier]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tier)))
       document.querySelectorAll('.column').forEach((c,i)=>c.classList.toggle('selected',i===tier))
       $('nav [data-view="role"]').href=roleURL(role.id,tier)
+      page.querySelector('.fromSet')?.classList.remove('fromSet')
+      example()
       history.replaceState(null,'',roleURL(role.id,tier))
     }else if(target.hash && target.hash===location.hash && target.getAttribute('href').startsWith('#')){
       e.preventDefault()

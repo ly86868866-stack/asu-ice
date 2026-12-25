@@ -17,6 +17,7 @@
   // The workbook carries the job, but may omit gender or support/DPS choice.
   // Zero opens all matching entries. Unknown jobs only link to the directory.
   const guideJobs={
+    逐风者:50,帕拉丁:51,暗殿骑士:52,剑影:53,
     剑魂:1,狂战士:2,阿修罗:3,鬼泣:4,流浪武士:5,刃影:6,驭剑士:7,契魔者:8,
     气功师:0,散打:0,柔道家:0,街霸:0,枪炮师:0,漫游枪手:0,弹药专家:0,机械师:0,
     战斗法师:25,召唤师:26,元素师:27,魔道学者:28,蓝拳使者:0,除恶者:30,正义审判者:31,

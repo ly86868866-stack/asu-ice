@@ -40,3 +40,22 @@
   .fc-modal .asu-dnf .fc-kicker i{display:none}
   .asu-dnf .ar-date{font-size:12px}
 }
+
+/* A real link above the gallery canvas keeps secondary navigation accessible. */
+#experience .guide-portal:not([hidden]){
+  display:flex;position:absolute;z-index:2;transform:translateX(-50%);align-items:flex-end;
+  justify-content:center;white-space:nowrap;color:#fff;text-decoration:none;
+  font-size:clamp(14px,1.21vw,21px);letter-spacing:.09em;font-weight:550;
+  text-shadow:0 1px 6px #10274491;touch-action:pan-y;-webkit-tap-highlight-color:transparent
+}
+#experience .guide-portal:is([inert],[hidden]),#experience.fallback .guide-portal{pointer-events:none}
+#experience .guide-portal span{
+  display:flex;align-items:center;gap:5px;padding:0 1px 7px;border-bottom:1px solid #fff;
+  line-height:1.2;filter:drop-shadow(0 1px 3px #12274b44)
+}
+#experience .guide-portal svg{width:.86em;height:.86em;fill:none;stroke:currentColor;stroke-width:1.6}
+#experience .guide-portal:hover span,#experience .guide-portal:focus-visible span{filter:drop-shadow(0 0 6px #c8eaff);color:#fffbde}
+#experience .guide-portal:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+@media(max-width:520px),(max-height:490px){
+  #experience .guide-portal:not([hidden]){font-size:13px;letter-spacing:.045em}
+}

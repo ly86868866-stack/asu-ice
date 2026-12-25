@@ -1,3 +1,4 @@
+import {guidePortal} from '../guide/portal.js'
 import {createMotion} from './motion.js'
 import {relief} from './relief.js'
 import {valley} from './valley.js'
@@ -95,6 +96,7 @@ async function start(){
   const uniforms={...common,passage:uni(0),pullback:uni(-1),transition:uni(0),motion:uni(0),rise:uni(0),nextTex:uni(galleryTarget.texture),tex:uni(rt.texture),bloom:uni(b2.texture),strength:uni(.48)}
   const combined=quad(S.combine,uniforms)
   const vault=archive(common,quad,loader,renderer)
+  const portal=guidePortal(vault,common)
   const interior=chamber(common,quad,vault,renderer)
   let roomDelta=0
   let W,H,D,ratio,mobile,offsetX=0,offsetY=0,mx=0,my=0
@@ -345,14 +347,15 @@ async function start(){
       const hold=touched?1-ramp(300,1800,now-pointerTime):1
       const pose=returning?{out,sculpt:interior.sculpt}:null
       const {idx,fade,labelY}=vault.update(W/H,progress,t,hold*mx,hold*my,focus,fast,dt,0,false,pose)
-      renderer.setRenderTarget(galleryTarget);renderer.render(vault.scene,vault.camera)
       const on=fade*ramp(.251,.315,progress)*(returning?ramp(.09,.515,out):1-ramp(.194,.502,phase))
+      portal(W,H,idx===0 ? on*(1-focus) : 0,labelY,fast,dt)
+      renderer.setRenderTarget(galleryTarget);renderer.render(vault.scene,vault.camera)
       current=progress>=.251?idx:-1
       active=on>.57?idx:-1
       if(progress>.16)canvas.style.cursor=active>=0&&Math.hypot(cursor.x*W/H,cursor.y)<.57?'pointer':''
       ui.update(progress,on,current,labelY)
       web(vault.clock,.89*on*(returning?ramp(.23,.585,out):1),false,labelY)
-    }else ui.update(progress,0,-1)
+    }else{portal(W,H,0,0,fast,dt);ui.update(progress,0,-1)}
     const snowOpacity=returning?ramp(.125,.488,out):1-ramp(.20,.529,phase)
     if(!fast)climate.draw(W,H,t,(.98-.25*ease(blend))*snowOpacity,progress,offsetX,offsetY)
     pen.restore()

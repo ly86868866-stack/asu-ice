@@ -1,0 +1,128 @@
+.portrait:is(.R10,.R22,.R26,.R27){
+ object-position:54% 42%;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 75%,#0009);
+ mask-image:linear-gradient(90deg,transparent,#000 34%,#000 75%,#0009)
+}
+.portrait.R10{object-position:46% 58%;filter:saturate(.76);transform:rotate(180deg);
+ -webkit-mask-image:linear-gradient(270deg,transparent,#000 34%,#000 75%,#0009);
+ mask-image:linear-gradient(270deg,transparent,#000 34%,#000 75%,#0009)}
+.portrait.R22{filter:brightness(.85)}
+#detail{width:min(810px,94vw);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+#detail .popHead{position:sticky;top:0;z-index:1}
+#detail .popBody{padding-top:18px}
+#detail .branches{background:#f9f6ef;padding-block:10px}
+#detail #pairTitle{margin-bottom:12px}
+#detail .popBody p.alert{margin:0;padding:6px 10px;border:0;background:#fff2e6}
+#sample{border-top:1px solid var(--line);margin-top:16px}
+.sampleLabel,.refLine,.kitCell,.build,.kitControls,.kit label,.kit .stoneTitle,.support button,.nine button{display:flex;align-items:center}
+.sampleLabel{padding:20px 0 0;gap:10px;flex-wrap:wrap;font-size:14px}
+.sampleLabel b{font-size:12px;letter-spacing:.045em;border-radius:3px;padding:3px 9px;background:#eee1c6;color:#744519}
+.kit,.reference section.kit{padding:16px 0 20px}
+.reference section.kit{border:0;padding:0 0 23px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+#detail .kit{padding-bottom:0}
+.kit .sectionTitle,.popBody .kit .sectionTitle{margin:0 0 12px;gap:5px 12px}
+.kit .sectionTitle h2,.popBody .kit .sectionTitle h2{font-size:17px;letter-spacing:0}
+.kitControls{gap:10px 24px;flex-wrap:wrap;margin-bottom:14px}
+.kit label{font-size:14px;font-weight:540;gap:8px;color:#445063}
+.kit select{background:#fff;border:1px solid #cfc9bb;border-radius:6px;min-height:36px;
+ padding:4px 10px;color:var(--ink);font:inherit;cursor:pointer}
+.kit select:focus-visible{outline:2px solid #39799b;outline-offset:2px}
+.kitItems,.arms,.kitGems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 18px}
+.kitCell{gap:11px;min-width:0;padding:10px 0;border-top:1px solid #e9e5dd}
+.kitCell img,.build img{display:block;flex:none;border-radius:4px;width:30px;height:30px;box-shadow:0 0 0 1px #0001}
+.kitCell span{min-width:0}
+.kitCell small{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}
+.kitCell small em{font-style:normal;color:#8b5216;font-weight:520}
+.kitCell b{display:block;font-weight:575;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.arms .kitCell{border-top:0;padding:4px 0}
+.arms{row-gap:10px}
+.arms small{margin-bottom:1px}
+.kit .stoneTitle,.popBody .kit .stoneTitle{margin-top:18px}
+.kit p.stoneHelp,.popBody .kit p.stoneHelp{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.kit .oathGrade{margin-bottom:12px}
+.kitGems .kitCell{align-items:flex-start}
+.kitGems .kitCell img{margin-top:6px}
+.refLine{font-size:13px;flex-wrap:wrap;gap:6px 12px;color:var(--muted)}
+.refLine a,.retryKit{color:#81531a;text-decoration:underline;text-underline-offset:3px}
+.builds{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px;align-items:start}
+.builds section{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.builds h3{background:var(--amber);font-size:15px;letter-spacing:.06em;color:#fff;text-align:center;padding:10px}
+.builds section+section h3{background:var(--green)}
+.builds button{display:block;width:100%;text-align:left;padding:12px 32px 12px 16px;position:relative;background:#fff}
+.builds button:after{content:'›';font:24px/1 Arial;color:#7a8591;position:absolute;right:13px;top:calc(50% - 12px)}
+.builds button+button{border-top:1px solid var(--line)}
+.build{gap:9px;flex-wrap:wrap;line-height:1.3;font-size:15px}
+.build i{font-style:normal;color:#8c7959}
+.build b{display:flex;gap:7px;align-items:center;font-weight:600}
+.build img{width:24px;height:24px}
+.build em{font-size:12px;color:#a63221;font-style:normal;background:#ffeadc;border-radius:3px;padding:3px}
+.builds button small{display:block;font-size:13px;margin-top:6px}
+.builds strong{color:#a03221;font-weight:600}
+.support button,.nine button{gap:11px;padding:14px 12px}
+.support button:first-child{background:#fcf4e3;color:#854917}
+.support button:last-child{background:#e9f3f0;color:var(--green)}
+.nine button{border-top:1px solid var(--line)}
+@media(hover:hover){
+ .builds button:hover,.nine button:hover,.support button:hover{background:#f5eada}
+}
+@container book (width < 820px){
+ .arms,.kitItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .builds{gap:10px}
+ .builds button{padding:12px 18px 12px 10px}
+ .builds button:after{right:7px}
+ .build{gap:6px;font-size:14px}
+}
+@media(max-width:765px){
+ #detail .kitItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitItems,.arms,.kitGems{gap:0 12px}
+ .kitGems{grid-template-columns:1fr}
+ .kitGems .kitCell{align-items:center}
+ .kitGems .kitCell img{margin:0}
+ .kitCell{gap:8px}
+ .kitCell b{font-size:13px}
+ .builds{grid-template-columns:1fr}
+ .kitCell img{width:26px;height:26px}
+ .support button,.nine button{gap:6px;padding:12px 4px;font-size:14px}
+ .kitControls{gap:8px 14px}
+ .kit label{gap:6px;font-size:13px}
+ .kit select{min-height:38px;font-size:14px;padding:4px 6px}
+ .kit .sectionTitle h2,.popBody .kit .sectionTitle h2{font-size:16px}
+ .popBody{padding-inline:16px}
+ .arms .kitCell{padding:6px 0}
+ #detail .popHead{padding:2px 8px 2px 16px}
+ .builds .build{font-size:15px}
+ .builds button{padding:13px 20px 13px 12px}
+}
+@media(max-width:520px){
+ .arms,.kitItems,#detail .kitItems{grid-template-columns:1fr}
+ .kitCell,.arms .kitCell{gap:10px;padding-block:9px}
+ .kitCell span{display:flex;align-items:center;gap:12px;width:100%}
+ .kitCell small{display:grid;gap:0;flex:0 0 4.1em;line-height:1.38}
+ .kitCell b{font-size:14px;font-weight:560}
+ .kitCell img{width:28px;height:28px}
+ .arms .kitCell span{gap:8px}
+ .arms .kitCell small{flex:0 0 5.2em}
+ .arms .kitCell small em{font-size:11px}
+ .arms .kitCell{padding-block:6px}
+ .arms .kitCell+.kitCell{border-top:1px solid #eeece6}
+ .weapons{padding-bottom:10px}
+ .weapons .sectionTitle{margin-bottom:7px}
+ .kitGems small{flex-basis:5.5em}
+ .sampleLabel{font-size:13px}
+ .kitControls{gap:6px 12px}
+ .refLine{font-size:12px}
+ .kit .sectionTitle small{font-size:12px}
+ .kit select{padding-inline:4px}
+ .kit .sectionTitle{align-items:center}
+}
+@media(max-width:365px){
+ .kitCell b{font-size:13px}
+ .kitCell span{gap:6px}
+ .builds .build{font-size:13px;gap:4px}
+ .builds button small{font-size:12px}
+ .nine button,.support button{font-size:12px;gap:4px}
+ .kit label{gap:3px;font-size:12px}
+ .kit select{font-size:13px}
+}
+.fromSet{box-shadow:inset 3px 0 #b78036;background-color:#fff7e6!important}
+@media(max-width:625px){.column button.fromSet{padding-left:8px}}

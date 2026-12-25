@@ -3,7 +3,7 @@ const q=s=>document.querySelector(s),motion=matchMedia('(prefers-reduced-motion:
 const skip=q('#skip'),hintText=q('#hint')
 const guideStyle=document.createElement('link')
 guideStyle.rel='stylesheet'
-guideStyle.href='guide/entry.css'
+guideStyle.href='guide/entry.css?v=53'
 document.head.append(guideStyle)
 const guide=document.createElement('a')
 guide.href='guide/'
