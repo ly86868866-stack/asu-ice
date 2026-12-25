@@ -1,6 +1,6 @@
 (() => {
   'use strict'
-  const Kits=window.Kits
+  const Kits=window.Kits, Compare=window.Compare
   const { classes, sets, art, support, oathRows, priest } = window.DNF_BOOK
   const $ = selector => document.querySelector(selector)
   const page = $('#page'), query = $('#query'), groups = $('#groups')
@@ -22,7 +22,7 @@
   const branches = oath => `<div class="branches">${join(oathInfo(oath).slice(2),word=>
     word.startsWith('*') ? `<strong>${word.slice(1)}</strong>` : `<span>${word}</span>`)}</div>`
   const roleLink = (r,tier=0,j=0) => `<a class="job" href="${roleURL(r.id,tier)+(j?(tier?'':'/0')+'/pick/'+j:'')}">${r.name}</a>`
-  let role = classes[0], tier=0, choice=0, whichSet=0, view, showResults=false
+  let role = classes[0], tier=0, choice=0, extraSet=null, whichSet=0, view, showResults=false
 
   const pinKey='kiritoo.book.favorites'
   const star=svg('m12 2 3 6.4 7 .9-5.1 4.9 1.3 7L12 18l-6.2 3.2 1.3-7L2 9.3l7-.9Z')
@@ -158,7 +158,7 @@
   function renderRole(r){
     const related={31:45,36:46,46:36,42:43,43:42}
     const other=classes[related[r.id]-1]
-    return hero(r)+`<div class="sheet">${Kits.arms(r)}
+    return hero(r)+`<div id="loadout"></div><div class="sheet">${Kits.arms(r)}
        ${r.source?Kits.scenarios(r):r.id<=32?detailed(r):r.id<=44?compact(r):healer(r)}
        <div class="note">${r.note}</div>
        ${r.source?Kits.sources(r):''}
@@ -171,9 +171,11 @@
        </div>
     </div>`
   }
-  const currentPath=()=>roleURL(role.id,tier)+(choice?(tier?'':'/0')+'/pick/'+choice:'')
-  function selectPair(t,j){
-    tier=t;choice=j
+  const currentPath=()=>extraSet!=null?roleURL(role.id)+'/aux/'+(extraSet+1):roleURL(role.id,tier)+(choice?(tier?'':'/0')+'/pick/'+choice:'')
+  const available=()=>Compare.plans(role,tierNames(role))
+  const currentPlan=()=>available().find(p=>extraSet!=null?p.extra===extraSet:p.extra==null&&p.t===tier&&p.j===choice)
+  function selectPair(t,j,extra=null){
+    tier=t;choice=j;extraSet=extra
     document.querySelectorAll('[data-tier]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tier)))
     document.querySelectorAll('.column').forEach((c,i)=>c.classList.toggle('selected',i===tier))
     $('nav [data-view="role"]').href=currentPath()
@@ -183,31 +185,46 @@
   function example(pick=0){
     choice=pick
     page.querySelectorAll('[data-pair]').forEach(el=>{
-      const active=el.dataset.pair===tier+'/'+pick
+      const active=extraSet==null&&el.dataset.pair===tier+'/'+pick
       el.classList.toggle('chosen',active)
       el.setAttribute('aria-pressed',String(active))
       el.setAttribute('aria-haspopup','dialog')
     })
     const root=$('#sample')
-    const [suit,oath]=role.tiers[tier][pick]
+    const plan=currentPlan()
+    const {suit,oath,label}=plan
+    page.querySelectorAll('[data-support]').forEach(el=>el.classList.toggle('chosen',Number(el.dataset.support)===plan.s))
     $('#inspect').title='查看'+suit+'整套装备'
-    root.innerHTML=`<div class="sampleLabel"><b>当前搭配</b><span>${tierNames(role)[tier]} · ${suit}${oath?' + '+oath:''}</span></div>`+Kits.mount(suit,oath,!oath)
+    $('#loadout').innerHTML=Compare.strip(plan)
+    root.innerHTML=`<div class="sampleLabel"><b>当前搭配</b><span>${label} · ${suit}${oath?' + '+oath:''}</span></div>`+Kits.mount(suit,oath,!oath)
     Kits.show(root)
   }
-  function openPair(t,j,extra){
-    if(extra==null&&(t!==tier||j!==choice))selectPair(t,j)
-    const [suit,oath]=extra!=null?[sets[extra][0],null]:role.tiers[t][j], normal=sets[setIndex(suit)][1]
-    detail.innerHTML=`<div class="popHead"><span>${role.name}　/　${extra!=null?'辅助套装':tierNames(role)[t]}</span><button data-close aria-label="关闭详情">×</button></div>
+  function openPair(t,j,extra=null,focusStep=null){
+    const list=available()
+    const index=list.findIndex(p=>extra!=null?p.s===extra:p.extra==null&&p.t===t&&p.j===j)
+    const plan=list[index]
+    if(!plan)return
+    if(plan.t!==tier||plan.j!==choice||plan.extra!==extraSet)selectPair(plan.t,plan.j,plan.extra)
+    const {suit,oath}=plan, normal=sets[plan.s][1]
+    detail.innerHTML=`<div class="popHead"><span>${role.name}　/　${plan.label}</span>
+      <div class="flip">
+        <button data-step="-1" aria-label="上一套">${arrow}</button>
+        <span aria-live="polite">${index+1} / ${list.length}</span>
+        <button data-step="1" aria-label="下一套">${arrow}</button>
+      </div>
+      <button data-close aria-label="关闭详情" autofocus>×</button></div>
       <div class="popBody">
       <h2 id="pairTitle">${item(suit)} ${oath?plus+item(oath):' · 誓约自选'}</h2>
       ${!oath||normal===oath?'':`<p class="alert"><b>跨套</b>　这组搭配选用${oath}，下方展示该誓约的分支。</p>`}
       ${oath?Kits.branchList(role,oath,t,j):''}
       ${Kits.mount(suit,oath,!oath)}
       <div class="links"><a href="#set/${setIndex(suit)+1}">查看${suit}适用职业 ${arrow}</a></div>
-      </div>`
+      </div>${Compare.tools()}`
     Kits.show(detail)
-    detail.showModal()
+    if(!detail.open)detail.showModal()
+    else if(!focusStep)detail.querySelector('[data-close]').focus({preventScroll:true})
     detail.scrollTop=0
+    if(focusStep)detail.querySelector('[data-step="'+focusStep+'"]').focus({preventScroll:true})
   }
   function head(kicker,title,sub=''){
     return `<header class="heading"><div class="eyebrow">${kicker}</div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</header>`
@@ -275,6 +292,7 @@
   function display(){
     if(picker.open)picker.close()
     if(detail.open)detail.close()
+    Compare.close()
     const [key,id,stage,which,pick]=location.hash.slice(1).split('/')
     showResults=key==='search'||key==='directory'
     view=['tips','set'].includes(key)?key:'role'
@@ -290,6 +308,11 @@
       title=role.name
       page.innerHTML=renderRole(role)
       const selected=which==='pick' && /^[1-3]$/.test(pick) && role.tiers[tier][Number(pick)] ? Number(pick):0
+      extraSet=null
+      if(stage==='aux'&&/^([1-9]|1[0-2])$/.test(which)&&!role.tiers[0][0][1]){
+        const aux=available().find(p=>p.s===Number(which)-1)
+        if(aux){extraSet=aux.extra;tier=aux.t}
+      }
       example(selected)
     }else if(view==='set'){
       whichSet=sets[Number(id)-1]?Number(id)-1:0
@@ -318,7 +341,19 @@
     if(!target || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)return
     const data=target.dataset
     if(target.id==='bookmark')toggleFavorite(target)
-    else if(target.id==='inspect')openPair(tier,choice)
+    else if(target.id==='inspect'||'preview' in data)openPair(tier,choice,extraSet)
+    else if('compare' in data)Compare.open(role,available(),currentPlan(),plan=>{
+      Kits.use(plan)
+      selectPair(plan.t,plan.j,plan.extra)
+      if(detail.open)openPair(plan.t,plan.j,plan.extra)
+      else $('#loadout [data-compare]')?.focus({preventScroll:true})
+    })
+    else if('copy' in data)Compare.copy(role,currentPlan(),detail,target)
+    else if('step' in data){
+      const list=available(), at=currentPlan().index
+      const plan=list[(at+Number(data.step)+list.length)%list.length]
+      openPair(plan.t,plan.j,plan.extra,data.step)
+    }
     else if('close' in data)target.closest('dialog').close()
     else if('reset' in data){query.value='';search();choose()}
     else if('support' in data)openPair(0,0,Number(data.support))
@@ -329,6 +364,11 @@
       e.preventDefault()
       display()
     }
+  })
+  // Flipping a set replaces the preview that originally launched the dialog.
+  detail.addEventListener('close',()=>{
+    if(!detail.open && !document.querySelector('dialog[open]') && document.activeElement===document.body)
+      $('#loadout [data-preview]')?.focus({preventScroll:true})
   })
   for (const d of [picker,detail]) d.addEventListener('click',e=>{
     if(e.target===d){

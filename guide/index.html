@@ -11,11 +11,13 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="kits.css">
 <link rel="stylesheet" href="aurora.css?v=55">
+<link rel="stylesheet" href="compare.css?v=56">
 <script src="data.js" defer></script>
 <script src="supplement.js" defer></script>
-<script src="kits.js?v=55" defer></script>
+<script src="kits.js?v=56" defer></script>
 <script src="aurora.js?v=55" defer></script>
-<script src="guide.js?v=55" defer></script>
+<script src="compare.js?v=56" defer></script>
+<script src="guide.js?v=56" defer></script>
 </head>
 <body>
 <header class="top">
@@ -53,5 +55,9 @@
 </div>
 <dialog id="picker" aria-labelledby="dirTitle"></dialog>
 <dialog id="detail" aria-labelledby="pairTitle"></dialog>
+<dialog id="compare" aria-labelledby="compareTitle"></dialog>
+<dialog id="copySheet" aria-labelledby="copyTitle"><div class="popHead"><span id="copyTitle">配装清单</span><button data-close aria-label="关闭清单">×</button></div>
+  <label>请长按或使用系统快捷键复制清单<textarea readonly rows="13"></textarea></label>
+</dialog>
 </body>
 </html>

@@ -32,6 +32,29 @@
     const flex=root.querySelector('[data-flex]')
     if(flex&&versions.has('flex-'+root.dataset.suit))flex.selectedIndex=versions.get('flex-'+root.dataset.suit)
   }
+  const variants={armor:['史诗','侵蚀','启圣'],jewel:['史诗','太初','黑牙史诗','黑牙太初'],grade:['史诗','太初']}
+  function settings(s){
+    return {armor:versions.get('armor')??0,jewel:versions.get('jewel')??0,
+      grade:versions.get('grade')??1,flex:versions.get('flex-'+s)??s}
+  }
+  function use(plan){
+    for(const k of controls)versions.set(k,plan[k])
+    if(plan.free)versions.set('flex-'+plan.s,plan.flex)
+  }
+  async function load(plan){
+    const [base,linked]=await Promise.all([getKit(plan.s),getKit(plan.free?plan.flex:plan.o)])
+    const pieces=base.pieces.map((part,i)=>{
+      const kind=i<5?'armor':i<8?'jewel':null
+      const ix=kind?plan[kind]:0
+      const [name,img]=part[ix]
+      return {name,img,grade:kind?variants[kind][ix]:'史诗',slot:slots[i],i}
+    })
+    const gems=[plan.grade,3,2].map((ix,i)=>{
+      const [name,img]=linked.parts[ix]
+      return {name,img,grade:ix%2?'太初':'史诗',slot:['誓约 × 1','星蕴石 × 3','星蕴石 × 8'][i]}
+    })
+    return {pieces,gems}
+  }
   const library=new Map()
   function getKit(idx){
     if(!library.has(idx)){
@@ -71,16 +94,18 @@
     const target=root.querySelector('.kitItems'),gems=root.querySelector('.kitGems')
     const request=Symbol()
     root.request=request
+    const dialog=root.closest('dialog')
+    const copy=dialog?.querySelector('[data-copy]')
+    const preview=root.closest('#sample')?document.getElementById('loadout'):null
+    root.contents=null
+    if(copy){
+      copy.disabled=true
+      copy.querySelector('span').textContent='复制清单'
+    }
     try{
-      const [base,linked]=await Promise.all([getKit(s),getKit(o)])
+      const {pieces,gems:stones}=await load({s,o,...settings(s)})
       if(!root.isConnected||root.request!==request)return
-      const a=root.querySelector('[data-armor]'),j=root.querySelector('[data-jewel]'),g=root.querySelector('[data-grade]')
       const band=root.querySelector('.constellation')
-      const pieces=base.pieces.map((part,i)=>{
-        const mode=i<5?a:i<8?j:null
-        const [name,img]=part[mode?.selectedIndex||0]
-        return {name,img,grade:mode?.value||'史诗',slot:slots[i],i}
-      })
       if((change!=='grade'&&change!=='flex')||!target.querySelector('[data-piece]')){
         const index=band.querySelector('[aria-pressed="true"]')?.dataset.slot
         band.innerHTML=render([[0,5,'防具'],[5,8,'首饰'],[8,11,'特殊装备']],([start,end,kind])=>
@@ -89,10 +114,17 @@
         target.innerHTML=render(pieces,({slot,name,img,grade,i})=>cell(slot,name,img,grade,i))
         if(index!=null)target.querySelector('[data-piece="'+index+'"]').classList.add('located')
       }
-      const parts=linked.parts
-      gems.innerHTML=cell('誓约 × 1',...parts[g.selectedIndex],g.value)+cell('星蕴石 × 3',...parts[3],'太初')+cell('星蕴石 × 8',...parts[2],'史诗')
+      gems.innerHTML=render(stones,p=>cell(p.slot,p.name,p.img,p.grade))
+      root.contents={pieces,gems:stones,o}
+      if(copy)copy.disabled=false
+      if(preview){
+        preview.querySelector('.quickOath').textContent=sets[o][1]
+        preview.querySelector('.rack').innerHTML=render(pieces,({name,img,grade,i})=>
+          `<i data-rarity="${grade}" style="--i:${i}" title="${slots[i]} · ${name}"><img src="${img}" width="28" height="28" alt=""></i>`)
+      }
     }catch{
       if(root.request===request){
+        if(preview)preview.querySelector('.rack').textContent='打开图鉴重试'
         root.querySelector('.constellation').innerHTML=''
         target.innerHTML='<button class="retryKit">图鉴暂时无法加载，点击重试</button>'
         gems.innerHTML=''
@@ -152,7 +184,7 @@
         return `<${tag}>${word.replace('*','')}</${tag}>`
       })}</div>`
   }
-  window.Kits={mount,arms,weapon,scenarios,sources,branchList,show(parent){
+  window.Kits={variants,settings,use,load,mount,arms,weapon,scenarios,sources,branchList,show(parent){
     parent.querySelectorAll('.kit').forEach(el=>{ restore(el);paint(el) })
   }}
 })()
