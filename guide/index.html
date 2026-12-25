@@ -10,10 +10,12 @@
 <link rel="canonical" href="https://kiritoo.com/asu-ice/guide/">
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="kits.css">
+<link rel="stylesheet" href="aurora.css?v=55">
 <script src="data.js" defer></script>
 <script src="supplement.js" defer></script>
-<script src="kits.js" defer></script>
-<script src="guide.js?v=53" defer></script>
+<script src="kits.js?v=55" defer></script>
+<script src="aurora.js?v=55" defer></script>
+<script src="guide.js?v=55" defer></script>
 </head>
 <body>
 <header class="top">
@@ -27,6 +29,10 @@
     <b class="title">DNF <span>职业</span>配装手册</b>
     <button id="choose" aria-haspopup="dialog" aria-controls="picker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>选职业</button>
     <nav aria-label="手册栏目"><a data-view="role" href="#role/1">职业配装</a><a data-view="set" href="#set/1">套装与誓约</a><a data-view="tips" href="#tips">打造建议</a></nav>
+    <button id="fx" type="button" aria-label="手册特效" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c1 6.4 1.7 7.1 8 8-6.3.9-7 1.6-8 8-1-6.4-1.7-7.1-8-8 6.3-.9 7-1.6 8-8ZM19 2v5m-2.5-2.5h5M19 16v6m-3-3h6"/></svg>
+      <span>特效</span><i aria-hidden="true"></i>
+    </button>
   </div>
 </header>
 <div class="wrap layout">
@@ -34,6 +40,7 @@
     <div id="directory">
       <div class="dirHead"><h2 id="dirTitle">职业目录</h2><small id="total" aria-live="polite"></small><button data-close aria-label="关闭目录">×</button></div>
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" id="query" enterkeyhint="search" placeholder="职业、昵称、武器" aria-label="搜索职业、昵称或武器" maxlength="60"></label>
+      <div id="pins"></div>
       <div id="groups"></div>
     </div>
   </aside>

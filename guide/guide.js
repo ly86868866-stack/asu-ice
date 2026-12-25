@@ -22,7 +22,30 @@
   const branches = oath => `<div class="branches">${join(oathInfo(oath).slice(2),word=>
     word.startsWith('*') ? `<strong>${word.slice(1)}</strong>` : `<span>${word}</span>`)}</div>`
   const roleLink = (r,tier=0,j=0) => `<a class="job" href="${roleURL(r.id,tier)+(j?(tier?'':'/0')+'/pick/'+j:'')}">${r.name}</a>`
-  let role = classes[0], tier=0, whichSet=0, view, showResults=false
+  let role = classes[0], tier=0, choice=0, whichSet=0, view, showResults=false
+
+  const pinKey='kiritoo.book.favorites'
+  const star=svg('m12 2 3 6.4 7 .9-5.1 4.9 1.3 7L12 18l-6.2 3.2 1.3-7L2 9.3l7-.9Z')
+  const favorite=new Set()
+  try{
+    for(const id of JSON.parse(localStorage.getItem(pinKey)||'[]')){
+      if(Number.isInteger(id)&&classes[id-1])favorite.add(id)
+    }
+  }catch{}
+  function pins(){
+    const box=$('#pins')
+    box.innerHTML=!favorite.size||query.value.trim()?'':`<div>${join([...favorite],id=>
+      `<a href="${roleURL(id)}" aria-label="已收藏，${classes[id-1].name}">${star}${classes[id-1].name}</a>`)}</div>`
+  }
+  function toggleFavorite(button){
+    if(favorite.has(role.id))favorite.delete(role.id)
+    else favorite.add(role.id)
+    button.setAttribute('aria-pressed',String(favorite.has(role.id)))
+    button.title=favorite.has(role.id)?'取消收藏':'收藏职业'
+    button.querySelector('span').textContent=favorite.has(role.id)?'已收藏':'收藏职业'
+    pins()
+    try{localStorage.setItem(pinKey,JSON.stringify([...favorite]))}catch{button.title='当前页面可用，浏览器未保存收藏'}
+  }
 
   // A single directory is shared by the desktop sidebar and phone dialog.
   function placeDirectory(){
@@ -46,6 +69,7 @@
     })
   }
   function refreshDirectory(reveal=false){
+    pins()
     const matches=listed()
     $('#total').textContent = matches.length+' 种玩法'
     groups.innerHTML=directoryHTML(matches,true)
@@ -64,8 +88,10 @@
   }
   function choose(){
     if(narrow.matches && !picker.open) picker.showModal()
-    query.focus({preventScroll:true})
-    query.select()
+    if(!narrow.matches||!matchMedia('(pointer:coarse)').matches){
+      query.focus({preventScroll:true})
+      query.select()
+    }
     refreshDirectory(true)
   }
   function search(){
@@ -86,12 +112,18 @@
   function hero(r){
     const prev=classes[(r.id+classes.length-2)%classes.length], next=classes[r.id%classes.length]
     const tip=r.tip.replace('辅助奶妈请看第 49 页','辅助玩法请看<a href="#role/45">奶妈配装</a>').replace('奶爸页','<a href="#role/46">奶爸配装</a>')
-    return `<div class="hero">
+    return `<div class="hero" data-profession="${r.id}">
+      <div class="sky" aria-hidden="true"></div>
       <img class="portrait ${r.cover||''}" style="--focus:${r.inset||0}%" src="${art.roles[r.id]}" fetchpriority="high" alt="${r.name}职业立绘">
       <div class="bio"><div class="eyebrow">${r.group}</div>
         <h1>${r.name}</h1><div class="subname">${r.full}</div>
         <p>${tip}</p>
+        <div class="actions">
+          <button id="inspect" type="button" aria-haspopup="dialog">${svg('M12 2 3 6v6c0 4 4.4 7.8 9 10 4.6-2.2 9-6 9-10V6ZM12 6v11M8 10h8')}查看整套</button>
+          <button id="bookmark" type="button" aria-pressed="${favorite.has(r.id)}" aria-label="收藏当前职业" title="${favorite.has(r.id)?'取消收藏':'收藏职业'}">${star}<span>${favorite.has(r.id)?'已收藏':'收藏职业'}</span></button>
+        </div>
       </div>
+      <canvas class="starlight" aria-hidden="true"></canvas>
       <div class="pager">
         <a href="${roleURL(prev.id)}" aria-label="上一职业，${prev.name}" title="${prev.name}">${arrow}</a>
         <span>${pad(r.id)}<i> / ${classes.length}</i></span>
@@ -139,13 +171,31 @@
        </div>
     </div>`
   }
+  const currentPath=()=>roleURL(role.id,tier)+(choice?(tier?'':'/0')+'/pick/'+choice:'')
+  function selectPair(t,j){
+    tier=t;choice=j
+    document.querySelectorAll('[data-tier]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tier)))
+    document.querySelectorAll('.column').forEach((c,i)=>c.classList.toggle('selected',i===tier))
+    $('nav [data-view="role"]').href=currentPath()
+    history.replaceState(null,'',currentPath())
+    example(j)
+  }
   function example(pick=0){
+    choice=pick
+    page.querySelectorAll('[data-pair]').forEach(el=>{
+      const active=el.dataset.pair===tier+'/'+pick
+      el.classList.toggle('chosen',active)
+      el.setAttribute('aria-pressed',String(active))
+      el.setAttribute('aria-haspopup','dialog')
+    })
     const root=$('#sample')
     const [suit,oath]=role.tiers[tier][pick]
-    root.innerHTML=`<div class="sampleLabel"><b>整套示例</b><span>${tierNames(role)[tier]} · ${suit}${oath?' + '+oath:''}</span></div>`+Kits.mount(suit,oath,!oath)
+    $('#inspect').title='查看'+suit+'整套装备'
+    root.innerHTML=`<div class="sampleLabel"><b>当前搭配</b><span>${tierNames(role)[tier]} · ${suit}${oath?' + '+oath:''}</span></div>`+Kits.mount(suit,oath,!oath)
     Kits.show(root)
   }
   function openPair(t,j,extra){
+    if(extra==null&&(t!==tier||j!==choice))selectPair(t,j)
     const [suit,oath]=extra!=null?[sets[extra][0],null]:role.tiers[t][j], normal=sets[setIndex(suit)][1]
     detail.innerHTML=`<div class="popHead"><span>${role.name}　/　${extra!=null?'辅助套装':tierNames(role)[t]}</span><button data-close aria-label="关闭详情">×</button></div>
       <div class="popBody">
@@ -241,10 +291,6 @@
       page.innerHTML=renderRole(role)
       const selected=which==='pick' && /^[1-3]$/.test(pick) && role.tiers[tier][Number(pick)] ? Number(pick):0
       example(selected)
-      if(tier||selected){
-        const choice=page.querySelector('[data-pair="'+tier+'/'+selected+'"]')
-        if(choice)choice.classList.add('fromSet')
-      }
     }else if(view==='set'){
       whichSet=sets[Number(id)-1]?Number(id)-1:0
       title=sets[whichSet][0]
@@ -255,7 +301,8 @@
       page.innerHTML=renderTips()
     }
     document.title=title+' · DNF 职业配装手册 · KIRITOO'
-    $('nav [data-view="role"]').href=roleURL(role.id,tier)
+    window.Aurora?.mount(page)
+    $('nav [data-view="role"]').href=currentPath()
     $('nav [data-view="set"]').href='#set/'+(whichSet+1)
     document.querySelectorAll('nav [data-view]').forEach(a=>{
       if(a.dataset.view===view) a.setAttribute('aria-current','page')
@@ -270,18 +317,14 @@
     const target=e.target.closest('button,a')
     if(!target || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)return
     const data=target.dataset
-    if('close' in data)target.closest('dialog').close()
+    if(target.id==='bookmark')toggleFavorite(target)
+    else if(target.id==='inspect')openPair(tier,choice)
+    else if('close' in data)target.closest('dialog').close()
     else if('reset' in data){query.value='';search();choose()}
     else if('support' in data)openPair(0,0,Number(data.support))
     else if(data.pair)openPair(...data.pair.split('/').map(Number))
     else if('tier' in data){
-      tier=Number(data.tier)
-      document.querySelectorAll('[data-tier]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tier)))
-      document.querySelectorAll('.column').forEach((c,i)=>c.classList.toggle('selected',i===tier))
-      $('nav [data-view="role"]').href=roleURL(role.id,tier)
-      page.querySelector('.fromSet')?.classList.remove('fromSet')
-      example()
-      history.replaceState(null,'',roleURL(role.id,tier))
+      if(Number(data.tier)!==tier)selectPair(Number(data.tier),0)
     }else if(target.hash && target.hash===location.hash && target.getAttribute('href').startsWith('#')){
       e.preventDefault()
       display()
