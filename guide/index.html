@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161e29">
+<title>DNF 职业配装手册 · KIRITOO</title>
+<meta name="description" content="按职业、昵称或武器查找 DNF 的 49 种玩法，查阅套装、誓约分支、增幅建议和辅助配装。">
+<link rel="icon" href="../ice-12/asu-icon.svg?v=kiritoo1">
+<link rel="canonical" href="https://kiritoo.com/asu-ice/guide/">
+<link rel="stylesheet" href="guide.css">
+<script src="data.js" defer></script>
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="返回 KIRITOO 首页" title="返回首页"><svg width="142" fill="currentColor" viewBox="0 0 227 40" role="img" aria-label="KIRITOO">
+        <path d="M0 1H10V16L24 1H36.5L19.8 18.8 37 39H24L12.8 25.5 10 28.4V39H0ZM40 1H50V39H40ZM96 1H106V39H96ZM110 1H145V10H132.5V39H122.5V10H110Z"/>
+        <path fill-rule="evenodd" d="M55 1H76Q91 1 91 14Q91 22.5 83.3 25.6L92.5 39H80.5L72.8 27H65V39H55ZM65 9.5V18.5H75Q81 18.5 81 14T75 9.5Z"/>
+        <path transform="translate(147)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
+        <path transform="translate(189)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
+      </svg></a>
+    <b class="title">DNF <span>职业</span>配装手册</b>
+    <button id="choose" aria-haspopup="dialog" aria-controls="picker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>选职业</button>
+    <nav aria-label="手册栏目"><a data-view="role" href="#role/1">职业配装</a><a data-view="set" href="#set/1">套装与誓约</a><a data-view="tips" href="#tips">打造建议</a></nav>
+  </div>
+</header>
+<div class="wrap layout">
+  <aside id="rail">
+    <div id="directory">
+      <div class="dirHead"><h2 id="dirTitle">职业目录</h2><small id="total" aria-live="polite"></small><button data-close aria-label="关闭目录">×</button></div>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" autocomplete="off" id="query" enterkeyhint="search" placeholder="职业、昵称、武器" aria-label="搜索职业、昵称或武器" maxlength="60"></label>
+      <div id="groups"></div>
+    </div>
+  </aside>
+  <main>
+    <div id="page" tabindex="-1"></div>
+    <noscript>请在浏览器中启用 JavaScript 以查看职业配装和套装索引。</noscript>
+    <footer><span>《DNF 职业配装手册》手机版 · 原稿未注明适用版本</span><a href="#tips/source">资料来源</a><a href="/">返回首页</a>
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026085404号-1</a></footer>
+  </main>
+</div>
+<dialog id="picker" aria-labelledby="dirTitle"></dialog>
+<dialog id="detail" aria-labelledby="pairTitle"></dialog>
+</body>
+</html>

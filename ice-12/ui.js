@@ -1,6 +1,15 @@
 (()=>{
 const q=s=>document.querySelector(s),motion=matchMedia('(prefers-reduced-motion:reduce)'),marks=q('#marks'),sound=q('#sound'),wind=q('#wind')
 const skip=q('#skip'),hintText=q('#hint')
+const guideStyle=document.createElement('link')
+guideStyle.rel='stylesheet'
+guideStyle.href='guide/entry.css'
+document.head.append(guideStyle)
+const guide=document.createElement('a')
+guide.href='guide/'
+guide.className='guide-home'
+guide.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.2C9.4 4.4 5.8 4 2 4.9v14c3.8-.9 7.4-.5 10 1.3 2.6-1.8 6.2-2.2 10-1.3v-14c-3.8-.9-7.4-.5-10 1.3Zm0 0v14M18 4.5v7l-1.8-1.2-1.7 1.2V5.1"/></svg>配装手册'
+q('#bar .options').prepend(guide)
 const labels=[...marks.children],links=[...document.querySelectorAll("nav button")],slots=[0,.34,.56,.78,1];let index=-2
 let toastTimer,loading=true
 const sat=x=>Math.max(0,Math.min(1,x))

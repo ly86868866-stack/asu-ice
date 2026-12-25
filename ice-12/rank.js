@@ -14,6 +14,21 @@
   }
   const pad=n=>String(n).padStart(2,'0')
   const short=r=>r.job.split('·').at(-1)
+  // The workbook carries the job, but may omit gender or support/DPS choice.
+  // Zero opens all matching entries. Unknown jobs only link to the directory.
+  const guideJobs={
+    剑魂:1,狂战士:2,阿修罗:3,鬼泣:4,流浪武士:5,刃影:6,驭剑士:7,契魔者:8,
+    气功师:0,散打:0,柔道家:0,街霸:0,枪炮师:0,漫游枪手:0,弹药专家:0,机械师:0,
+    战斗法师:25,召唤师:26,元素师:27,魔道学者:28,蓝拳使者:0,除恶者:30,正义审判者:31,
+    驱魔师:0,惩戒者:35,光明骑士:0,征战者:37,决战者:38,狩猎者:39,暗枪士:40,
+    旅人:41,猎人:42,妖护使:43,奇美拉:44,缪斯:47,小魔女:48,协战师:49
+  }
+  function setGuide(link,job){
+    const id=guideJobs[job],known=Number.isInteger(id)
+    link.href='guide/#'+(!known?'directory':id===0?'search/'+encodeURIComponent(job):'role/'+id)
+    link.textContent=known?'职业配装 ↗':'配装目录 ↗'
+    link.setAttribute('aria-label',!known?'查看配装目录':job+'职业配装'+(id===0?'，选择性别或玩法':''))
+  }
   function identity(r){
     const line=div('ar-job')
     line.append(el('span','ar-id',r.name),el('span','ar-level','Lv.'+r.level))
@@ -178,7 +193,10 @@
     dispose()
     const root=div('asu-snapshot'),stamp=el('span','ar-date')
     root.setAttribute('aria-label','角色名望记录')
-    line.append(stamp)
+    const guide=el('a','ar-guide')
+    setGuide(guide,'')
+    line.removeAttribute('aria-hidden')
+    line.append(stamp,guide)
     const stats=div('ar-stats'),profile=div('ar-profile'),chartTools=div('ar-tools')
     const status=div('ar-loading','正在读取名望记录…')
     status.setAttribute('role','status')
@@ -212,6 +230,7 @@
     function select(id,scroll=true){
       const index=Math.max(0,current.rows.findIndex(r=>r.id===id))
       const r=selected=current.rows[index];role=r.id
+      setGuide(guide,short(r).trim())
       posters.select(r)
       const portrait=btn('',()=>dossier(r,display,hide),'ar-portrait'),label=div('ar-identity'),metric=div('ar-metric')
       portrait.setAttribute('aria-label','查看'+r.name+'的角色档案')
@@ -249,7 +268,8 @@
       if(!current){status.append(btn('重新加载',read));return}
       const {rows,date}=current
       const today=rows.filter(recorded),missing=rows.length-today.length
-      stamp.textContent=dateText(date)+(missing?' · '+missing+' 人未记录':'')
+      stamp.textContent=dateText(date)
+      if(missing)stamp.append(el('span','','· '+missing+' 人未记录'))
       const avg=Math.round(today.reduce((s,r)=>s+r.fame,0)/today.length)
       const facts=[['最高名望',num(today[0].fame)],['平均名望',num(avg)],['较昨日提升',today.filter(r=>r.delta>0).length+' 人']]
       stats.replaceChildren(...facts.map(([title,value])=>{
