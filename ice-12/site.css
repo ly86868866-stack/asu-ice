@@ -21,10 +21,6 @@ html{--mx:4.35vw;--my:5.4vh;--f:0}
 #bar nav button{font-size:16px;letter-spacing:.15em;text-shadow:0 1px 10px #2829446e;position:relative;font-weight:500}
 #bar nav button:after{content:'';width:0;height:1.5px;position:absolute;bottom:0;background:white;transition:width .3s ease;box-shadow:0 0 8px #c4f4fff5}
 #bar nav button:hover:after,#bar nav button:focus-visible:after{width:78%}
-.options{display:flex;gap:12px}
-#bar .options button{width:42px;height:42px;filter:drop-shadow(0 1px 5px #24243366);border-radius:50%}
-#bar .options button:hover{background-color:#effaff38;transform:scale(1.05)}
-#manage svg{width:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
 #foot #sound{gap:.55em;min-height:44px;margin-bottom:-8px;letter-spacing:.065em;font-size:clamp(14px,1.1vw,18px);font-weight:500;text-shadow:inherit;white-space:nowrap}
 #sound svg{width:1.56em;filter:drop-shadow(0 1px 5px #25293988)}
 #sound[aria-pressed=false] .audible,#sound[aria-pressed=true] .muted{display:none}
@@ -65,8 +61,6 @@ html{--mx:4.35vw;--my:5.4vh;--f:0}
   html{--mx:5.5vw;--my:4vh}
   #bar nav{top:53px;gap:7vw}
   #bar nav button{font-size:15px}
-  .options{gap:7px}
-  #bar .options button{width:41px;height:41px}
   #bar .brand{gap:7px}
   .brand svg{width:108px}
 
@@ -119,4 +113,4 @@ html{--mx:4.35vw;--my:5.4vh;--f:0}
 @media(max-width:530px){#marks button[data-go="0"] b{font-size:18px}#marks button[data-go="0"] small{font-size:13px}}
 @media(max-height:550px){#experience:not(.fallback) #marks button[data-go="0"].now small{display:block}}
 
-#bar nav,#bar .options,#foot{opacity:var(--chrome,1)}
+#bar nav,#foot{opacity:var(--chrome,1)}

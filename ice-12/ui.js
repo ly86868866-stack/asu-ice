@@ -147,7 +147,6 @@ function advance(dir){
 }
 skip.onclick=()=>advance(1)
 q('.brand').onclick=()=>go(0)
-q('#manage').onclick=()=>{if(!api.modal)window.FloeContent.manage()}
 addEventListener('keydown',e=>{
   if(api.modal||e.metaKey||e.altKey||e.ctrlKey)return
   if(e.key==='Escape')go(0)
