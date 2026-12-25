@@ -3,13 +3,19 @@ const q=s=>document.querySelector(s),motion=matchMedia('(prefers-reduced-motion:
 const skip=q('#skip'),hintText=q('#hint')
 const guideStyle=document.createElement('link')
 guideStyle.rel='stylesheet'
-guideStyle.href='guide/entry.css?v=53'
+guideStyle.href='guide/entry.css?v=54'
 document.head.append(guideStyle)
 const guide=document.createElement('a')
 guide.href='guide/'
 guide.className='guide-home'
 guide.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.2C9.4 4.4 5.8 4 2 4.9v14c3.8-.9 7.4-.5 10 1.3 2.6-1.8 6.2-2.2 10-1.3v-14c-3.8-.9-7.4-.5-10 1.3Zm0 0v14M18 4.5v7l-1.8-1.2-1.7 1.2V5.1"/></svg>配装手册'
 q('#bar .options').prepend(guide)
+const runs=document.createElement('a')
+runs.href='guide/runs.html'
+runs.className='fallback-runs'
+runs.textContent='刷图攻略 ↗'
+q('#experience').append(runs)
+runs.hidden=true
 const labels=[...marks.children],links=[...document.querySelectorAll("nav button")],slots=[0,.34,.56,.78,1];let index=-2
 let toastTimer,loading=true
 const sat=x=>Math.max(0,Math.min(1,x))
@@ -33,10 +39,14 @@ function optics(p,out){
 }
 const api=window.Floe={slots,hover:-1,modal:false,scroll:0,pass:null,
   toast(msg){clearTimeout(toastTimer);q('#toast').textContent=msg;q('#toast').style.opacity=1;toastTimer=setTimeout(()=>q('#toast').style.opacity=0,1950)},
-  ready(){loading=false;document.body.classList.add('ready');if(q('#experience').classList.contains('fallback')){q('#experience').classList.remove('fallback');document.body.style.removeProperty('height');api.update(0,0);q('#toast').style.opacity=0}},
-  fallback(){api.ready();marks.inert=false;document.querySelector('#marks').style.removeProperty('opacity');q('#experience').classList.add('fallback');api.toast('三维模式不可用，已切换至简洁浏览');document.body.style.height='100svh'},
+  ready(){loading=false;document.body.classList.add('ready');if(q('#experience').classList.contains('fallback')){q('#experience').classList.remove('fallback');runs.hidden=true;refresh();document.body.style.removeProperty('height');api.update(0,0);q('#toast').style.opacity=0}},
+  fallback(){api.ready();marks.inert=false;document.querySelector('#marks').style.removeProperty('opacity');q('#experience').classList.add('fallback');runs.hidden=false;refresh();api.toast('三维模式不可用，已切换至简洁浏览');document.body.style.height='100svh'},
   view(i,zoom=false){
     if(api.modal||api.pass)return
+    if(i===0&&zoom&&!experience.classList.contains('fallback')){
+      location.assign(guide.href)
+      return
+    }
     const through=zoom&&!motion.matches&&!loading&&!experience.classList.contains('fallback')
     if(through){
       // Absorb any still-pending wheel deltas at the exact displayed pose.
@@ -104,7 +114,12 @@ function refresh(){
       cta.textContent="点击查看"
     }
     el.querySelector('span').textContent=['DNF','JOURNAL','PROJECTS','PROFILE'][i]; el.querySelector('small').textContent=title;
-    el.setAttribute('aria-label',el.querySelector('b').textContent+'，'+count+' 条，'+title)
+    if(i===0){
+      const fallback=experience.classList.contains('fallback')
+      el.querySelector('b').textContent=fallback?'每日名望':'职业配装手册'
+      el.querySelector('small').textContent=fallback?title:'53 种玩法 · 12 套装备'
+      el.setAttribute('aria-label',fallback?'查看每日名望':'进入职业配装手册')
+    }else el.setAttribute('aria-label',el.querySelector('b').textContent+'，'+count+' 条，'+title)
   })
 }
 refresh();addEventListener('floechange',refresh)

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DNF 刷图攻略 · KIRITOO</title>
+<meta name="theme-color" content="#122033">
+<meta name="description" content="按角色名望查 DNF 端游 115 级日常、征讨、周常、团本和搬砖路线。查看疲劳、材料、奖励和关键打法。">
+<link rel="canonical" href="https://kiritoo.com/asu-ice/guide/runs.html">
+<link rel="icon" href="../ice-12/asu-icon.svg?v=kiritoo1">
+<link rel="stylesheet" href="runs.css">
+<script src="runs.js" defer></script>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="站内导航">
+    <a class="brand" href="/" aria-label="返回 KIRITOO 首页" title="返回首页"><svg width="142" fill="currentColor" viewBox="0 0 227 40" role="img" aria-label="KIRITOO">
+        <path d="M0 1H10V16L24 1H36.5L19.8 18.8 37 39H24L12.8 25.5 10 28.4V39H0ZM40 1H50V39H40ZM96 1H106V39H96ZM110 1H145V10H132.5V39H122.5V10H110Z"/>
+        <path fill-rule="evenodd" d="M55 1H76Q91 1 91 14Q91 22.5 83.3 25.6L92.5 39H80.5L72.8 27H65V39H55ZM65 9.5V18.5H75Q81 18.5 81 14T75 9.5Z"/>
+        <path transform="translate(147)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
+        <path transform="translate(189)" fill-rule="evenodd" d="M16 0.5H22Q38 0.5 38 16.5V23.5Q38 39.5 22 39.5H16Q0 39.5 0 23.5V16.5Q0 0.5 16 0.5ZM17 9.5Q10 9.5 10 17V23Q10 30.5 17 30.5H21Q28 30.5 28 23V17Q28 9.5 21 9.5Z"/>
+      </svg></a>
+    <a href="./">配装手册</a><a href="/" class="home">返回首页</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="cover" aria-labelledby="title">
+    <div class="intro">
+      <div class="edition">DNF &nbsp; / &nbsp; 国服端游 &nbsp; · &nbsp; 115 级</div>
+      <h1 id="title">刷图攻略</h1>
+      <div class="stamp">资料核对 &nbsp; 2026.12.25</div>
+    </div>
+    <img src="compass.svg" alt="" width="204" height="204">
+    <div class="pick">
+      <div class="fields">
+        <label>选择角色<select id="role"><option value="">全部角色</option></select></label>
+        <label>或输入名望<input id="score" type="text" inputmode="numeric" placeholder="不限名望" maxlength="9" autocomplete="off"></label>
+      </div>
+      <div class="meta"><small id="snapshot">正在读取站内名望榜</small><button id="reset" type="button">重置筛选</button></div>
+    </div>
+  </section>
+  <nav id="types" aria-label="按刷图目标筛选">
+    <button type="button" aria-pressed="true">全部</button><button type="button" aria-pressed="false">日常</button><button type="button" aria-pressed="false">周常</button><button type="button" aria-pressed="false">团本</button><button type="button" aria-pressed="false">搬砖</button>
+  </nav>
+  <div class="work">
+    <section aria-label="副本清单" class="catalog">
+      <div class="toolbar">
+        <div id="count" role="status"></div>
+        <label><input type="checkbox" id="match" disabled>只看名望达标</label>
+      </div>
+      <div id="list"><noscript>请启用 JavaScript 查看各副本攻略。</noscript></div>
+    </section>
+    <aside>
+      <div class="route">
+        <h2>推荐顺序</h2>
+        <ol id="plan"></ol>
+      </div>
+      <div class="legend">
+        <h2>怎么看名望</h2>
+        <p><b>入场</b>是副本要求的名望。<b>推荐</b>是选择难度的参考值。</p>
+        <p>筛选按各行标出的数值计算。进图前还要确认前置任务、材料和本周剩余次数。</p>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="wrap"><span>国服资料按北京时间整理，活动和动态名望以游戏内为准。</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026085404号-1</a></footer>
+</body>
+</html>

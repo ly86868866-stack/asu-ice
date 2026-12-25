@@ -59,3 +59,34 @@
 @media(max-width:520px),(max-height:490px){
   #experience .guide-portal:not([hidden]){font-size:13px;letter-spacing:.045em}
 }
+
+#experience .guide-portal[hidden]{display:none}
+#experience:not(.fallback) #marks button[data-go="0"].now em{display:none}
+#experience:not(.fallback) #marks button[data-go="0"].now b:after{
+  content:"↗";font-size:.72em;font-family:Arial,sans-serif;vertical-align:.14em;margin-left:.32em
+}
+#experience .fallback-runs:not([hidden]){
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 16px;
+  color:#fff;text-underline-offset:6px;text-shadow:0 1px 5px #12243f
+}
+@media(max-aspect-ratio:4/5){
+  #experience:not(.fallback) #marks button[data-go="0"].now{height:59svh}
+}
+@media(max-height:550px){
+  #experience:not(.fallback) #marks button[data-go="0"].now{width:89vw;gap:3px}
+  #experience:not(.fallback) #marks button[data-go="0"].now b{margin-top:7px}
+}
+
+
+/* End the guide's leader above the title so it never crosses a glyph. */
+#experience:not(.fallback) #marks button[data-go="0"].now b:before{display:none}
+#experience:not(.fallback) #marks button[data-go="0"].now .callout:after{
+  width:clamp(65px,9vw,145px);background:linear-gradient(90deg,white,transparent);box-shadow:none
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:11/10) and (min-height:551px){
+  #experience:not(.fallback) #marks button[data-go="0"].now small{font-size:14px}
+}
+@media(max-height:410px){
+  #experience:not(.fallback) #marks button[data-go="0"].now small{display:none}
+  #experience:not(.fallback) #marks button[data-go="0"].now .callout{font-size:12px}
+}

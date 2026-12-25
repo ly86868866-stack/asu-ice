@@ -1,5 +1,6 @@
 import * as T from '../lib/three.module.min.js'
 import {crystal} from './crystal.js?art=20'
+import {illumination} from '../guide/portal.js?v=54'
 const clamp=t=>Math.min(1,Math.max(0,t))
 const ease=t=>{t=clamp(t);return t*t*(3-2*t)}
 const uni=value=>({value})
@@ -36,6 +37,14 @@ export function archive(common,quad,loader,renderer){
     const mesh=crystal(T,{...assets,index:i,image:assets.rime})
     mesh.renderOrder=1;scene.add(mesh);shards.push(mesh);mesh.visible=false
   }
+  // Keep the DNF journal cover live on the left, including user edits.
+  const fame=crystal(T,{...assets,index:2,image:assets.rime})
+  fame.visible=false
+  scene.add(fame)
+  const book=shards[0].material.uniforms
+  book.image.value=illumination()
+  book.poster.value=1
+  book.crop.value.set(.5,.325,.325)
   function covers(){
     for(let i=0;i<4;i++){
       const media=window.FloeContent.getCover(i)
@@ -48,7 +57,7 @@ export function archive(common,quad,loader,renderer){
       loader.load(url,tex=>{
         clean()
         if(cache[i]!==src){tex.dispose();return}
-        const u=shards[i].material.uniforms
+        const u=(i===0?fame:shards[i]).material.uniforms
         if(u.image.value!==assets.rime)u.image.value.dispose()
         renderer.initTexture(tex)
         u.image.value=tex
@@ -143,5 +152,5 @@ export function archive(common,quad,loader,renderer){
     }
     return {idx,fade:1-ease((Math.abs(angle)-.047)/.26),labelY}
   }
-  return {scene,camera,update,shards,get clock(){return clock}}
+  return {scene,camera,update,shards,fame,get clock(){return clock}}
 }

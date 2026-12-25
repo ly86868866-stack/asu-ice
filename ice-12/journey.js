@@ -1,4 +1,4 @@
-import {guidePortal} from '../guide/portal.js'
+import {guidePortal} from '../guide/portal.js?v=54'
 import {createMotion} from './motion.js'
 import {relief} from './relief.js'
 import {valley} from './valley.js'
@@ -6,7 +6,7 @@ import {glide} from './glide.js'
 import {weather} from './weather.js'
 import * as T from '../lib/three.module.min.js'
 import {igloo,ground,random,height} from './model.js'
-import {archive} from './gallery.js?art=20'
+import {archive} from './gallery.js?art=54'
 import * as S from './shaders.js'
 import {chamber} from './chamber.js'
 
@@ -96,7 +96,7 @@ async function start(){
   const uniforms={...common,passage:uni(0),pullback:uni(-1),transition:uni(0),motion:uni(0),rise:uni(0),nextTex:uni(galleryTarget.texture),tex:uni(rt.texture),bloom:uni(b2.texture),strength:uni(.48)}
   const combined=quad(S.combine,uniforms)
   const vault=archive(common,quad,loader,renderer)
-  const portal=guidePortal(vault,common)
+  const portal=guidePortal(vault,common,loader)
   const interior=chamber(common,quad,vault,renderer)
   let roomDelta=0
   let W,H,D,ratio,mobile,offsetX=0,offsetY=0,mx=0,my=0
