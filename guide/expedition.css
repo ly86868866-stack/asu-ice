@@ -272,3 +272,29 @@ html:has(#cinema[open]){overflow:hidden}
 @media(max-width:800px){
  .atlas .hero .head h1{max-width:65%}
 }
+
+/* One direct route back from the checklist, raid and weekly guides. */
+.atlas .atlasbar .back-home{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  min-height:38px;padding:0 12px;white-space:nowrap;text-decoration:none;
+  border:1px solid #eed39f70;border-radius:7px;background:#f4be670e;
+  color:var(--sun);font-size:14px;font-weight:550;
+}
+.back-home svg{
+  width:18px;height:18px;margin-right:6px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round
+}
+.atlas .atlasbar .back-home:is(:hover,:focus-visible){
+  background:#f4be6724;color:#ffe5ae;border-color:currentColor
+}
+.atlas .atlasbar .back-home:active{background:#f4be6738}
+@media(max-width:950px){
+  .atlas .atlasbar .back-home{padding:0 9px}
+  .back-home svg{margin-right:4px}
+}
+@media(max-width:500px){
+  .atlas .atlasbar .klogo{display:none}
+}
+@media(max-width:370px){
+  .back-home span{display:none}
+}
