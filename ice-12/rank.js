@@ -1,6 +1,6 @@
 (()=>{
   'use strict'
-  const {format:num,gain,spark,differences}=window.AsuChart
+  const {format:num,gain,spark,comparisons,shortDate}=window.AsuChart
   const el=(name,cls='',txt)=>{
     const n=document.createElement(name)
     if(cls)n.className=cls
@@ -48,6 +48,12 @@
   }
   const fame=r=>r.fame
   const dateText=d=>d.replaceAll('-','.')
+  const relativeTo=(date,asOf)=>date?'较 '+shortDate(date,asOf):'较上次'
+  function changeCell(value,baseDate,asOf){
+    const cell=el('td',value>0?'up':value<0?'down':'',gain(value))
+    if(baseDate)cell.append(el('small','ar-base',relativeTo(baseDate,asOf)))
+    return cell
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const motion=()=>reduced.matches?'instant':'smooth'
   const headshot=(r,cls='')=>{
@@ -100,7 +106,19 @@
         if(!valid(data))throw Error()
         const key=JSON.stringify(data)
         if(key===version&&!notice)return
-        for(const row of data.rows)row.delta=differences(data.dates,row.values).at(-1)
+        // Compute the baseline per character, including when an older feed
+        // supplies yesterday's date and an empty delta for a missing day.
+        const bases=new Set()
+        for(const row of data.rows){
+          row.changes=comparisons(data.dates,row.values)
+          const last=row.changes.at(-1)
+          row.delta=last?.delta??null
+          row.previousDate=last?.date??null
+          row.previous=last?.value??null
+          if(last)bases.add(last.date)
+        }
+        data.previousDate=bases.size===1?[...bases][0]:null
+        data.comparable=bases.size>0
         data.rows.sort(byFame)
         current=data;version=key;notice=''
       }catch{notice=current?'刷新失败，显示上次读取的记录':'暂时无法读取名望记录'}
@@ -174,15 +192,14 @@
     text.append(handle,identity(r),el('strong','',fameText(r)),div('ar-info','累计提升  '+gain(total(r))))
     intro.append(frame,text)
     const data=div('ar-detail'),table=el('table'),head=el('thead'),names=el('tr'),body=el('tbody')
-    for(const field of ['日期','名望','较昨日','当日排名'])names.append(el('th','',field))
+    for(const field of ['日期','名望','较上次','当日排名'])names.append(el('th','',field))
     head.append(names);table.append(head,body);data.append(table)
-    const diff=differences(current.dates,r.values)
     for(let i=current.dates.length-1;i>=0;i--){
-      const v=r.values[i],row=el('tr'),d=diff[i]
+      const v=r.values[i],row=el('tr'),change=r.changes[i]
       const entries=current.rows.map(other=>other.values[i]).filter(Number.isFinite)
       const rank=entries.filter(n=>n>v).length+1
-      row.append(el('td','',current.dates[i].slice(5).replace('-','/')),
-        el('td','',v==null?'未记录':num(v)),el('td',d>0?'up':d<0?'down':'',gain(d)),
+      row.append(el('td','',shortDate(current.dates[i],current.date)),
+        el('td','',v==null?'未记录':num(v)),changeCell(change?.delta,change?.date,current.date),
         el('td','',v==null?'—':pad(rank)+' / '+entries.length))
       body.append(row)
     }
@@ -210,7 +227,7 @@
     rail.setAttribute('aria-label','滚动角色列表')
     dock.append(dockHead,strip,rail)
     const stage=div('ar-visual')
-    const tab1=btn('名望走势',()=>switchMode(0)),tab2=btn('每日提升',()=>switchMode(1))
+    const tab1=btn('名望走势',()=>switchMode(0)),tab2=btn('名望增量',()=>switchMode(1))
     chartTools.append(tab1,tab2,info)
     stage.append(profile,chartTools,graph)
     root.append(status,stats,stage,dock)
@@ -222,10 +239,10 @@
       mode=n
       tab1.setAttribute('aria-pressed',String(!n));tab2.setAttribute('aria-pressed',String(!!n))
       if(!selected)return
-      const moves=differences(current.dates,selected.values).filter(Number.isFinite)
-      info.textContent=n?'单日最高  '+gain(moves.length?Math.max(...moves):null):'累计  '+gain(total(selected))
+      const moves=selected.changes.filter(Boolean).map(c=>c.delta)
+      info.textContent=n?'最高增量  '+gain(moves.length?Math.max(...moves):null):'累计  '+gain(total(selected))
       const first=selected.values.findIndex(Number.isFinite)
-      info.title=n?'历史最高单日提升':!recorded(selected)?'当日未记录':'相对 '+dateText(current.dates[first])+' 首次记录'
+      info.title=n?'每次和该角色上一次有记录的名望比较':!recorded(selected)?'当日未记录':'相对 '+dateText(current.dates[first])+' 首次记录'
       chart.draw(selected,current.dates,n)
     }
     function select(id,scroll=true){
@@ -244,9 +261,11 @@
       name.append(el('b','',r.job),el('span','ar-rank',recorded(r)?'#'+rank(current.rows,r,fame):''))
       label.append(name,identity(r))
       const change=div('ar-daily')
-      change.append(el('span','','较昨日 '),el('b',r.delta>0?'up':r.delta<0?'down':'',gain(r.delta)))
+      if(r.previousDate){
+        change.append(el('span','',relativeTo(r.previousDate,current.date)+' '),el('b',r.delta>0?'up':r.delta<0?'down':'',gain(r.delta)))
+      }else change.textContent=recorded(r)?'首次记录':'暂无对比'
       metric.append(el('strong','',fameText(r)),change)
-      metric.setAttribute('aria-label','当前名望 '+fameText(r)+' 较昨日 '+gain(r.delta))
+      metric.setAttribute('aria-label','当前名望 '+fameText(r)+' '+change.textContent)
       profile.replaceChildren(portrait,label,metric)
       count.textContent=pad(index+1)+' / '+current.rows.length
       for(const [i,b] of units.entries()){
@@ -272,7 +291,8 @@
       stamp.textContent=dateText(date)
       if(missing)stamp.append(el('span','','· '+missing+' 人未记录'))
       const avg=Math.round(today.reduce((s,r)=>s+r.fame,0)/today.length)
-      const facts=[['最高名望',num(today[0].fame)],['平均名望',num(avg)],['较昨日提升',today.filter(r=>r.delta>0).length+' 人']]
+      const improved=current.comparable?today.filter(r=>r.delta>0).length+' 人':'—'
+      const facts=[['最高名望',num(today[0].fame)],['平均名望',num(avg)],[relativeTo(current.previousDate,date)+' 提升',improved]]
       stats.replaceChildren(...facts.map(([title,value])=>{
         const cell=div('ar-stat')
         cell.append(el('span','',title),el('strong','',value))
@@ -327,11 +347,11 @@
     const tools=div('asu-tools'),input=el('input')
     input.type='search';input.placeholder='搜索角色或职业';input.setAttribute('aria-label',input.placeholder)
     let sort=0
-    const buttons=['名望','日增','累计'].map((label,i)=>btn(label,()=>{sort=i;scroll.scrollTop=0;draw()}))
+    const buttons=['名望','增量','累计'].map((label,i)=>btn(label,()=>{sort=i;scroll.scrollTop=0;draw()}))
     tools.append(...buttons,input)
     const scroll=div('asu-scroll'),table=el('table'),head=el('thead'),body=el('tbody')
     const fields=el('tr')
-    for(const title of ['#','职业 / ID','走势','名望','较昨日'])fields.append(el('th','',title))
+    for(const title of ['#','职业 / ID','走势','名望','较上次'])fields.append(el('th','',title))
     head.append(fields);table.append(head,body);scroll.append(table)
     const note=div('asu-note')
     note.setAttribute('role','status')
@@ -343,7 +363,7 @@
       stamp.textContent='DNF  /  '+dateText(date)
       const metric=sort===2?total:r=>r.delta
       const list=sort?rows.slice().sort((a,b)=>descending(metric(a),metric(b))||byFame(a,b)):rows
-      fields.lastChild.textContent=sort===2?'累计提升':'较昨日'
+      fields.lastChild.textContent=sort===2?'累计提升':relativeTo(previousDate,date)
       const match=input.value.trim().toLowerCase()
       let count=0
       body.replaceChildren()
@@ -361,11 +381,13 @@
         item.append(closeup(r,true),text);name.append(item)
         history.innerHTML=spark(r.values)
         const value=metric(r)
-        row.append(el('td','',rank(rows,r,sort?metric:fame)),name,history,el('td','',fameText(r)),el('td',value>0?'up':value<0?'down':'',gain(value)))
+        const baseDate=sort!==2&&!previousDate?r.previousDate:null
+        row.append(el('td','',rank(rows,r,sort?metric:fame)),name,history,el('td','',fameText(r)),changeCell(value,baseDate,date))
         row.onclick=pick
         body.append(row)
       })
-      note.textContent=notice||(!count?'没有匹配的角色':(match?'匹配 '+count+' / ':'共 ')+rows.length+' 个角色'+(sort===2?'   ·   按各角色首次记录计算':previousDate?'   ·   对比 '+dateText(previousDate):''))
+      const basis=sort===2?'按各角色首次记录计算':previousDate?'对比 '+dateText(previousDate):current.comparable?'与各角色上次记录对比':'暂无可比记录'
+      note.textContent=notice||(!count?'没有匹配的角色':(match?'匹配 '+count+' / ':'共 ')+rows.length+' 个角色   ·   '+basis)
     }
     input.oninput=()=>{scroll.scrollTop=0;draw()}
     board={root,draw};display(root,'rankings');draw();read()

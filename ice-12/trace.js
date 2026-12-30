@@ -1,12 +1,21 @@
-/* Charts use only the uploaded daily readings. A break in the record
-   starts a new stroke, and daily gains need two adjacent observations. */
+/* Missing dates break the line. Each gain uses that character's last
+   recorded value, even when there are gaps between observations. */
 (()=>{
   const finite=Number.isFinite
   const format=n=>finite(n)?n.toLocaleString('en-US'):'—'
   const gain=n=>n>0?'+'+format(n):format(n)
   const day=(dates,i)=>dates[i].slice(5).replace('-','/')
-  const adjacent=(a,b)=>Date.parse(b)-Date.parse(a)===86400000
-  const differences=(dates,values)=>values.map((v,i)=>finite(v)&&finite(values[i-1])&&adjacent(dates[i-1],dates[i])?v-values[i-1]:null)
+  const shortDate=(date,asOf)=>date.slice(date.slice(0,4)===asOf.slice(0,4)?5:0).replaceAll('-','/')
+  function comparisons(dates,values){
+    let previous=-1
+    return values.map((value,i)=>{
+      if(!finite(value))return null
+      const prior=previous
+      previous=i
+      return prior<0?null:{date:dates[prior],value:values[prior],delta:value-values[prior]}
+    })
+  }
+  const differences=(dates,values)=>comparisons(dates,values).map(c=>c?.delta??null)
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
   const runs=points=>{
     const list=[]
@@ -68,19 +77,21 @@
     function point(at,open){
       if(!data||!ticks.length)return
       selected=clamp(at,0,dates.length-1)
-      const [x,y,v]=ticks[selected],label=day(dates,selected)
-      const value=finite(v)?(mode?gain(v):format(v)):(mode?'暂无对比':'未记录')
+      const [x,y,v]=ticks[selected],label=shortDate(dates[selected],dates.at(-1))
+      const comparison=data.changes[selected]
+      const change=comparison?'较 '+shortDate(comparison.date,dates.at(-1))+' '+gain(comparison.delta):'首次记录'
+      const value=!finite(data.row.values[selected])?'未记录':mode?change:format(v)+'\n'+change
       box.setAttribute('aria-valuenow',String(selected+1))
-      box.setAttribute('aria-valuetext',label+' '+value)
+      box.setAttribute('aria-valuetext',label+' '+value.replace('\n','，'))
       tip.hidden=cursor.hidden=!open
       if(!open)return
       cursor.style.left=x+'px'
       cursor.style.setProperty('--at',y+'px')
       cursor.classList.toggle('ar-blank',!finite(v))
-      const other=data.delta[selected]
-      tip.textContent=label+'  '+value+(!mode&&finite(other)?'  ('+gain(other)+')':'')
+      tip.textContent=label+'  '+value
       tip.style.left=clamp(x-tip.offsetWidth/2,0,Math.max(0,width-tip.offsetWidth))+'px'
-      tip.style.top=(y<33?y+12:y-39)+'px'
+      const above=y-tip.offsetHeight-10
+      tip.style.top=(above<0?y+10:above)+'px'
     }
     function plot(animate=false){
       if(!data||!box.isConnected)return
@@ -158,15 +169,16 @@
     ro.observe(box)
     return {
       draw(row,days,bars){
-        data={row,delta:differences(days,row.values)}
+        const changes=comparisons(days,row.values)
+        data={row,changes,delta:changes.map(c=>c?.delta??null)}
         dates=days;mode=bars;selected=days.length-1
         tip.hidden=cursor.hidden=true
-        box.setAttribute('aria-label',row.name+(bars?'每日提升':'名望走势')+'，按左右键查看记录')
+        box.setAttribute('aria-label',row.name+(bars?'较上次记录的名望增量':'名望走势')+'，按左右键查看记录')
         box.setAttribute('aria-valuemax',String(days.length))
         plot(true)
       },
       dispose(){ro.disconnect()}
     }
   }
-  window.AsuChart={attach,spark,format,gain,differences}
+  window.AsuChart={attach,spark,format,gain,differences,comparisons,shortDate}
 })()
